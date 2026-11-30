@@ -30,7 +30,9 @@ COLUMNS = (
 
 
 def main(ids_file, export, out):
-    wanted = {line.strip() for line in Path(ids_file).read_text().splitlines() if line.strip()}
+    wanted = {
+        line.strip() for line in Path(ids_file).read_text().splitlines() if line.strip()
+    }
     found = 0
     with open_table(Path(export)) as fh, open(out, "w", encoding="utf-8") as f:
         for n, row in enumerate(read_table(fh, "opinions", COLUMNS), 1):
