@@ -1,0 +1,175 @@
+{
+ "seed": 20261130,
+ "citare_only": {
+  "full_case|(other)": {
+   "population": 932,
+   "sampled": 54
+  },
+  "full_case|A.L.R.": {
+   "population": 101,
+   "sampled": 6
+  },
+  "full_case|B.T.A.": {
+   "population": 73,
+   "sampled": 4
+  },
+  "full_case|F.2d": {
+   "population": 114,
+   "sampled": 7
+  },
+  "full_case|L.R.A.": {
+   "population": 105,
+   "sampled": 6
+  },
+  "full_case|N.H.": {
+   "population": 105,
+   "sampled": 6
+  },
+  "full_case|N.J.L.": {
+   "population": 60,
+   "sampled": 4
+  },
+  "full_case|N.Y.": {
+   "population": 64,
+   "sampled": 4
+  },
+  "full_case|Pa.": {
+   "population": 52,
+   "sampled": 3
+  },
+  "full_case|R.I.": {
+   "population": 72,
+   "sampled": 4
+  },
+  "full_case|S. Ct.": {
+   "population": 89,
+   "sampled": 5
+  },
+  "full_case|S.C.": {
+   "population": 52,
+   "sampled": 3
+  },
+  "full_case|U.S.": {
+   "population": 66,
+   "sampled": 4
+  },
+  "short_case|(other)": {
+   "population": 687,
+   "sampled": 12
+  },
+  "short_case|F. Supp.": {
+   "population": 38,
+   "sampled": 1
+  },
+  "short_case|F.2d": {
+   "population": 237,
+   "sampled": 4
+  },
+  "short_case|F.3d": {
+   "population": 257,
+   "sampled": 4
+  },
+  "short_case|S. Ct.": {
+   "population": 179,
+   "sampled": 3
+  },
+  "short_case|S.W.3d": {
+   "population": 79,
+   "sampled": 1
+  },
+  "short_case|U.S.": {
+   "population": 237,
+   "sampled": 4
+  },
+  "full_law|(other)": {
+   "population": 5895,
+   "sampled": 16
+  },
+  "full_law|Ill. Comp. Stat.": {
+   "population": 321,
+   "sampled": 1
+  },
+  "full_law|La. Stat. Ann.": {
+   "population": 450,
+   "sampled": 1
+  },
+  "full_law|Ohio Rev. Code Ann.": {
+   "population": 1062,
+   "sampled": 3
+  },
+  "full_law|Pa. Cons. Stat.": {
+   "population": 374,
+   "sampled": 1
+  },
+  "full_law|U.S.C.": {
+   "population": 679,
+   "sampled": 2
+  },
+  "full_law|Wash. Rev. Code": {
+   "population": 331,
+   "sampled": 1
+  },
+  "id|": {
+   "population": 4675,
+   "sampled": 15
+  },
+  "supra|": {
+   "population": 2726,
+   "sampled": 15
+  },
+  "full_journal|(other)": {
+   "population": 108,
+   "sampled": 4
+  },
+  "full_journal|Cal. L. Rev.": {
+   "population": 9,
+   "sampled": 1
+  },
+  "full_journal|Harv. L. Rev.": {
+   "population": 26,
+   "sampled": 1
+  },
+  "full_journal|Yale L.J.": {
+   "population": 10,
+   "sampled": 1
+  }
+ },
+ "cl_only": {
+  "full_case|Cal.": {
+   "population": 1,
+   "sampled": 1
+  },
+  "full_case|Div.": {
+   "population": 1,
+   "sampled": 1
+  },
+  "full_case|LA": {
+   "population": 1,
+   "sampled": 1
+  },
+  "full_case|VT": {
+   "population": 1,
+   "sampled": 1
+  },
+  "id|": {
+   "population": 43,
+   "sampled": 30
+  },
+  "reference|": {
+   "population": 6578,
+   "sampled": 22
+  },
+  "short_case|?": {
+   "population": 48,
+   "sampled": 20
+  },
+  "supra|": {
+   "population": 6,
+   "sampled": 6
+  },
+  "unknown|": {
+   "population": 18,
+   "sampled": 18
+  }
+ }
+}
