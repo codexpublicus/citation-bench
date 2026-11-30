@@ -14,9 +14,9 @@ context and, where it isn't a plain "correct", a note, so they can be spot-check
 ## Sources
 
 - **CourtListener's anchors.** The sample's CSV has no `html_with_citations` column, so I
-  took it from CourtListener's 2026-09-30 bulk export (`opinions-2026-09-30.csv.bz2`), which
-  stare-builder stages on ml-01. `tools/extract_cl_opinions.py` streamed the 10.5 million
-  opinion records once with stare-builder's export CSV reader and kept the sample's ids.
+  took it from CourtListener's 2026-09-30 bulk export (`opinions-2026-09-30.csv.bz2`).
+  `tools/extract_cl_opinions.py` streamed the 10.5 million opinion records once and kept the
+  sample's ids.
   7,579 of the 7,632 opinions are in that export; the other 53 are gone from it (deleted or
   merged since the sample was drawn). Five of the 7,579 have no `html_with_citations`. I
   didn't use the CourtListener API. The export has no opinions-cited table, so the
@@ -204,11 +204,9 @@ plain-text opinions.
 ## Reproducing
 
 ```sh
-# on ml-01, from a directory holding cl10-ids.txt (the sample's opinion ids) and the script
-docker run --rm --init --user 1000:1000 -v codexpublicus-courtlistener:/data:ro -v "$PWD":/work \
-  --entrypoint /opt/stare-cl/venv/bin/python stare-cl:local /work/extract_cl_opinions.py \
-  /work/cl10-ids.txt /data/2026-09-30/opinions-2026-09-30.csv.bz2 /work/cl10-opinions.jsonl
-# here, with cl10-opinions.jsonl copied to .cache/cl-anchor-diff/
+# extract the sample's opinions from the export (cl10-ids.txt holds the sample's opinion ids)
+uv run python tools/extract_cl_opinions.py cl10-ids.txt opinions-2026-09-30.csv.bz2 cl10-opinions.jsonl
+# then, with cl10-opinions.jsonl copied to .cache/cl-anchor-diff/
 d=.cache/cl-anchor-diff
 uv run python tools/cl_anchor_diff.py prepare $d/cl10-opinions.jsonl $d
 uv run bench/run.py --adapter target/release/citare-bench-adapter --vectors $d/find.jsonl --save $d/citare.json
@@ -217,4 +215,4 @@ uv run python tools/cl_anchor_diff.py sample $d --seed 20261130
 uv run python tools/cl_anchor_diff.py stats $d data/cl-anchor-diff/judgments.jsonl
 ```
 
-The extraction took about 75 minutes on ml-01, bounded by Python's CSV parsing.
+The extraction took about 75 minutes on a 32-core Linux machine, bounded by Python's CSV parsing.
