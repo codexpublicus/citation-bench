@@ -363,7 +363,7 @@ Every citare release already builds the report. I'd have the same trigger, and a
 the pinned eyecite version, open a draft edition as a pull request on citation-bench:
 `editions/<version>/` with the manifest, the results, the register snapshot, the
 corrections snapshot, `changes.json` and the rendered pages. The owner publishes by
-merging it, or closes it to skip that release (P2). citare released six times between 2026-10-17 and 2026-10-26 and once
+merging it, or closes it to skip that release (P2). citare released seven times between 2026-10-17 and 2026-10-26 and once
 in November. Most patch releases would be skipped; a tagged edition per minor release or per
 month is the likely rhythm.
 
