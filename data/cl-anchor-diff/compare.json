@@ -1,0 +1,48 @@
+{
+ "counts": {
+  "opinions": 7574,
+  "both": 125158,
+  "citare_only": 31818,
+  "cl_only": 6697,
+  "opinions_without_html_with_citations": 5
+ },
+ "by_form": {
+  "full_case": {
+   "both": 93164,
+   "citare_only": 1885,
+   "cl_only": 4
+  },
+  "supra": {
+   "both": 2154,
+   "citare_only": 2726,
+   "cl_only": 6
+  },
+  "full_law": {
+   "citare_only": 9112,
+   "both": 7313
+  },
+  "id": {
+   "both": 8385,
+   "citare_only": 4675,
+   "cl_only": 43
+  },
+  "short_case": {
+   "both": 13951,
+   "citare_only": 1714,
+   "cl_only": 48
+  },
+  "unknown": {
+   "citare_only": 11527,
+   "cl_only": 18
+  },
+  "reference": {
+   "cl_only": 6578,
+   "both": 64,
+   "citare_only": 26
+  },
+  "full_journal": {
+   "citare_only": 153,
+   "both": 127
+  }
+ }
+}
