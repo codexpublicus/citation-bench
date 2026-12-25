@@ -27,7 +27,7 @@ if [[ -n "${CITARE_PATH:-}" ]]; then
   rm -rf "$(dirname "$manifest")"
   mkdir -p "$(dirname "$manifest")"
   cp -r "$adapter/Cargo.toml" "$adapter/Cargo.lock" "$adapter/build.rs" "$adapter/src" \
-    "$adapter/.cargo" "$(dirname "$manifest")/"
+    "$(dirname "$manifest")/"
   # The copied lock still pins citare's crates at the locked commit's version, and cargo
   # ignores a patch whose version differs ("was not used in the crate graph") and builds
   # the locked commit. Re-resolving just those crates moves them onto the checkout and
