@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codexpublicus/citation-bench/schema/results.schema.json",
+  "title": "Results summary",
+  "description": "editions/<version>/results.json: one edition's numbers, each table under the kind of number it is. Conformance, accuracy and agreement are separate objects because they aren't comparable: only accuracy is scored against answers a person checked.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "edition", "draft", "engines", "conformance", "accuracy", "disagreements", "agreement", "speed", "absent", "caveats"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "edition": {"type": "string", "pattern": "^v[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$"},
+    "draft": {"type": "boolean"},
+    "engines": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "version"],
+        "properties": {"name": {"type": "string"}, "version": {"type": "string"}, "commit": {"type": "string"}, "url": {"type": "string"}, "role": {"type": "string"}}
+      }
+    },
+    "conformance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["set", "provenance", "kinds", "known_failures"],
+      "properties": {
+        "set": {"type": "string"},
+        "provenance": {"const": "engine-tests"},
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["vectors", "passed"],
+            "properties": {"vectors": {"type": "integer"}, "passed": {"$ref": "#/$defs/counts"}}
+          }
+        },
+        "known_failures": {
+          "type": "object",
+          "description": "Per engine, every vector it fails in the sets of this edition, whatever the set.",
+          "additionalProperties": {
+            "type": "object", "additionalProperties": false, "required": ["vectors"],
+            "properties": {
+              "vectors": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "mismatches"], "properties": {"id": {"type": "string"}, "mismatches": {"type": "array", "items": {"type": "string"}}}}}
+            }
+          }
+        }
+      }
+    },
+    "accuracy": {
+      "type": "object", "additionalProperties": false, "required": ["statutes", "sets"],
+      "properties": {
+        "statutes": {
+          "type": "object", "additionalProperties": false, "required": ["set", "vectors", "provenance", "selection", "engines"],
+          "properties": {
+            "set": {"type": "string"},
+            "vectors": {"type": "integer"},
+            "provenance": {"$ref": "#/$defs/provenance"},
+            "selection": {"type": "string", "description": "How the inputs were chosen, where that favours an engine."},
+            "engines": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object", "additionalProperties": false, "required": ["all", "by_kind"],
+                "properties": {"all": {"$ref": "#/$defs/scores"}, "by_kind": {"type": "object", "additionalProperties": {"$ref": "#/$defs/scores"}}}
+              }
+            }
+          }
+        },
+        "sets": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["set", "vectors", "provenance", "selection", "passed"],
+            "properties": {
+              "set": {"type": "string"}, "vectors": {"type": "integer"}, "provenance": {"$ref": "#/$defs/provenance"}, "selection": {"type": "string"},
+              "passed": {"type": "object", "additionalProperties": {"type": ["integer", "null"], "description": "null: the engine doesn't report the field the set scores."}}
+            }
+          }
+        }
+      }
+    },
+    "disagreements": {
+      "type": "object", "additionalProperties": false, "required": ["set", "provenance", "vectors", "entries"],
+      "properties": {
+        "set": {"type": "string"}, "provenance": {"const": "engine-output"}, "vectors": {"$ref": "#/$defs/counts"},
+        "entries": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["title", "url", "vectors"], "properties": {"title": {"type": "string"}, "url": {"type": "string"}, "vectors": {"$ref": "#/$defs/counts"}}}}
+      }
+    },
+    "agreement": {
+      "type": "object", "additionalProperties": false, "required": ["engines", "corpora"],
+      "properties": {
+        "engines": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2},
+        "corpora": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["corpus", "role", "opinions", "agreement", "both", "either", "only", "different_fields", "citations", "errors", "by_type", "by_field"],
+            "properties": {
+              "corpus": {"type": "string"}, "role": {"enum": ["primary", "secondary"]}, "opinions": {"type": "integer"},
+              "agreement": {"type": "number"}, "both": {"type": "integer"}, "either": {"type": "integer"},
+              "only": {"$ref": "#/$defs/counts"}, "different_fields": {"type": "integer"},
+              "citations": {"$ref": "#/$defs/counts"}, "errors": {"$ref": "#/$defs/counts"},
+              "by_type": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["both", "only", "different_fields"], "properties": {"both": {"type": "integer"}, "only": {"$ref": "#/$defs/counts"}, "different_fields": {"type": "integer"}}}},
+              "by_field": {"$ref": "#/$defs/counts"}
+            }
+          }
+        }
+      }
+    },
+    "speed": {
+      "type": "object", "additionalProperties": false, "required": ["runners"],
+      "properties": {
+        "runners": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["runner", "draft_only", "host", "rows"],
+            "properties": {
+              "runner": {"type": "string"},
+              "draft_only": {"type": "boolean"},
+              "note": {"type": "string"},
+              "host": {"type": "object"},
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object", "additionalProperties": false,
+                  "required": ["engine", "corpus", "inputs", "ms_per_kb", "ms_mean", "ms_median", "ms_max", "cold_start_s", "citations", "errors", "started"],
+                  "properties": {
+                    "engine": {"type": "string"}, "tokenizer": {"type": "string"}, "corpus": {"type": "string"}, "inputs": {"type": "integer"},
+                    "ms_per_kb": {"type": "number"}, "ms_mean": {"type": "number"}, "ms_median": {"type": "number"}, "ms_max": {"type": "number"},
+                    "cold_start_s": {"type": ["number", "null"]}, "citations": {"type": "integer"}, "errors": {"type": "integer"}, "started": {"type": "string"}, "load_1m": {"type": "number"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "absent": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["what", "why"], "properties": {"what": {"type": "string"}, "why": {"type": "string"}}}},
+    "caveats": {"type": "array", "items": {"type": "string"}}
+  },
+  "$defs": {
+    "counts": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "provenance": {"type": "object", "additionalProperties": {"type": "integer"}, "description": "Vectors by the provenance status of their answers (docs/protocol.md, Vector provenance)."},
+    "share": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+    "prf": {"type": "object", "additionalProperties": false, "required": ["precision", "recall", "f1"], "properties": {"precision": {"$ref": "#/$defs/share"}, "recall": {"$ref": "#/$defs/share"}, "f1": {"$ref": "#/$defs/share"}}},
+    "scores": {
+      "type": "object", "additionalProperties": false, "required": ["expected", "reported", "found", "fields"],
+      "properties": {"expected": {"type": "integer"}, "reported": {"type": "integer"}, "found": {"$ref": "#/$defs/prf"}, "fields": {"$ref": "#/$defs/prf"}}
+    }
+  }
+}

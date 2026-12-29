@@ -32,9 +32,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
+from run import compare, run_adapter
+
 from misses import load, load_all_vectors, sequential
 from misses import load as load_register
-from run import compare, run_adapter
 
 ROOT = Path(__file__).resolve().parent.parent
 FILE = ROOT / "corrections" / "corrections.ndjson"

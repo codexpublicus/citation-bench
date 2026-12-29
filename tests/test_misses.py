@@ -2,9 +2,10 @@
 
 import copy
 
-import misses
 import pytest
 from schemas import problems, validator
+
+import misses
 
 INPUT = {"text": "See id.;", "format": "plain", "clean_steps": []}
 EXPECTED = {"citations": [{"type": "id", "groups": {}, "metadata": {}}]}

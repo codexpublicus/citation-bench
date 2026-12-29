@@ -2,10 +2,11 @@
 
 import copy
 
-import corrections
-import misses
 import pytest
 from schemas import problems, validator
+
+import corrections
+import misses
 
 OPINION = "x" * 100 + " Smith v. Jones, 44 8 U.S. 56 (1980). " + "y" * 100
 AT = "44 8 U.S. 56"
