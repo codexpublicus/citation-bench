@@ -219,6 +219,22 @@ def test_by_type_counts_a_changed_citation_once_per_opinion():
     assert totals["by_type"]["full_case"]["changed"] == totals["citations_changed"] == 1
 
 
+@pytest.mark.parametrize("fmt, left_out", [("html", True), ("plain", False)])
+def test_spans_into_html_can_be_left_out(fmt, left_out):
+    items = [
+        item("a", {"citations": [cite(span=span, year=year)]})
+        for span, year in (((0, 8), 1999), ((5, 13), 2000))
+    ]
+    for i in items:
+        i["input"]["format"] = fmt
+    base, cand = (run("r", i) for i in items)
+    _, totals = diff.diff_runs(base, cand)
+    assert totals["field_changes"] == {"span": 1, "year": 1}
+    _, totals = diff.diff_runs(base, cand, html_spans=False)
+    assert ("span" not in totals["field_changes"]) == left_out
+    assert totals["field_changes"]["year"] == 1
+
+
 def test_html_citations_located_with_context():
     markup = "<p>See <i>Foo v. Bar</i>, 12 F.  Supp. 34 (1999).</p>"
     c = cite("12", "34", span=(0, 99))

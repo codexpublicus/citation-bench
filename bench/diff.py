@@ -187,8 +187,13 @@ class Located:
         )
 
 
-def diff_input(base, cand):
-    """All changes for one input, as dicts with CSV_COLUMNS keys (plus text)."""
+def diff_input(base, cand, html_spans=True):
+    """All changes for one input, as dicts with CSV_COLUMNS keys (plus text).
+
+    Spans into html input index each engine's own cleaned text. html_spans=False leaves
+    them out, for comparing engines that clean differently.
+    """
+    spans = html_spans or (base.get("input") or {}).get("format") != "html"
     rows = []
     iid, kind = base["id"], base.get("kind", "find")
 
@@ -236,6 +241,8 @@ def diff_input(base, cand):
         )
     for kb, kc in pairs:
         for field, b, c in field_changes(bc[kb], cc[kc]):
+            if field in ("span", "full_span") and not spans:
+                continue
             row(
                 "changed",
                 describe_key(kb[0]),
@@ -260,12 +267,12 @@ def diff_input(base, cand):
     return rows
 
 
-def diff_runs(base, cand):
+def diff_runs(base, cand, html_spans=True):
     """Compare two loaded runs. Returns (rows, totals)."""
     bi = {i["id"]: i for i in base["inputs"]}
     ci = {i["id"]: i for i in cand["inputs"]}
     shared = [i for i in bi if i in ci]
-    rows = [r for i in shared for r in diff_input(bi[i], ci[i])]
+    rows = [r for i in shared for r in diff_input(bi[i], ci[i], html_spans)]
     counts = collections.Counter(r["change"] for r in rows)
     fields = collections.Counter(r["field"] for r in rows if r["change"] == "changed")
 
