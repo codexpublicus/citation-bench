@@ -1,0 +1,579 @@
+{
+ "seed": 20261130,
+ "counts": {
+  "opinions": 7574,
+  "both": 125158,
+  "citare_only": 31818,
+  "cl_only": 6697,
+  "opinions_without_html_with_citations": 5
+ },
+ "by_form": {
+  "full_case": {
+   "both": 93164,
+   "citare_only": 1885,
+   "cl_only": 4
+  },
+  "supra": {
+   "both": 2154,
+   "citare_only": 2726,
+   "cl_only": 6
+  },
+  "full_law": {
+   "citare_only": 9112,
+   "both": 7313
+  },
+  "id": {
+   "both": 8385,
+   "citare_only": 4675,
+   "cl_only": 43
+  },
+  "short_case": {
+   "both": 13951,
+   "citare_only": 1714,
+   "cl_only": 48
+  },
+  "unknown": {
+   "citare_only": 11527,
+   "cl_only": 18
+  },
+  "reference": {
+   "cl_only": 6578,
+   "both": 64,
+   "citare_only": 26
+  },
+  "full_journal": {
+   "citare_only": 153,
+   "both": 127
+  }
+ },
+ "citare_only": {
+  "judged": 201,
+  "judgments": {
+   "correct": 193,
+   "not_citation": 8
+  },
+  "forms": {
+   "full_case": {
+    "judged": 110,
+    "judgments": {
+     "correct": 108,
+     "not_citation": 2
+    },
+    "population": 1885,
+    "share_correct": [
+     0.9817,
+     0.9359,
+     0.9949,
+     110
+    ],
+    "estimated_correct": [
+     1850,
+     1764,
+     1875
+    ],
+    "share_real": [
+     0.9817,
+     0.9359,
+     0.9949,
+     110
+    ],
+    "estimated_real": [
+     1850,
+     1764,
+     1875
+    ],
+    "by_stratum": {
+     "full_case|(other)": {
+      "correct": 52,
+      "not_citation": 2
+     },
+     "full_case|A.L.R.": {
+      "correct": 6
+     },
+     "full_case|B.T.A.": {
+      "correct": 4
+     },
+     "full_case|F.2d": {
+      "correct": 7
+     },
+     "full_case|L.R.A.": {
+      "correct": 6
+     },
+     "full_case|N.H.": {
+      "correct": 6
+     },
+     "full_case|N.J.L.": {
+      "correct": 4
+     },
+     "full_case|N.Y.": {
+      "correct": 4
+     },
+     "full_case|Pa.": {
+      "correct": 3
+     },
+     "full_case|R.I.": {
+      "correct": 4
+     },
+     "full_case|S. Ct.": {
+      "correct": 5
+     },
+     "full_case|S.C.": {
+      "correct": 3
+     },
+     "full_case|U.S.": {
+      "correct": 4
+     }
+    }
+   },
+   "full_journal": {
+    "judged": 7,
+    "judgments": {
+     "correct": 7
+    },
+    "population": 153,
+    "share_correct": [
+     1.0,
+     0.6457,
+     1.0,
+     7
+    ],
+    "estimated_correct": [
+     153,
+     99,
+     153
+    ],
+    "share_real": [
+     1.0,
+     0.6457,
+     1.0,
+     7
+    ],
+    "estimated_real": [
+     153,
+     99,
+     153
+    ],
+    "by_stratum": {
+     "full_journal|(other)": {
+      "correct": 4
+     },
+     "full_journal|Cal. L. Rev.": {
+      "correct": 1
+     },
+     "full_journal|Harv. L. Rev.": {
+      "correct": 1
+     },
+     "full_journal|Yale L.J.": {
+      "correct": 1
+     }
+    }
+   },
+   "full_law": {
+    "judged": 25,
+    "judgments": {
+     "correct": 25
+    },
+    "population": 9112,
+    "share_correct": [
+     1.0,
+     0.8668,
+     1.0,
+     25
+    ],
+    "estimated_correct": [
+     9112,
+     7898,
+     9112
+    ],
+    "share_real": [
+     1.0,
+     0.8668,
+     1.0,
+     25
+    ],
+    "estimated_real": [
+     9112,
+     7898,
+     9112
+    ],
+    "by_stratum": {
+     "full_law|(other)": {
+      "correct": 16
+     },
+     "full_law|Ill. Comp. Stat.": {
+      "correct": 1
+     },
+     "full_law|La. Stat. Ann.": {
+      "correct": 1
+     },
+     "full_law|Ohio Rev. Code Ann.": {
+      "correct": 3
+     },
+     "full_law|Pa. Cons. Stat.": {
+      "correct": 1
+     },
+     "full_law|U.S.C.": {
+      "correct": 2
+     },
+     "full_law|Wash. Rev. Code": {
+      "correct": 1
+     }
+    }
+   },
+   "id": {
+    "judged": 15,
+    "judgments": {
+     "correct": 15
+    },
+    "population": 4675,
+    "share_correct": [
+     1.0,
+     0.7961,
+     1.0,
+     15
+    ],
+    "estimated_correct": [
+     4675,
+     3722,
+     4675
+    ],
+    "share_real": [
+     1.0,
+     0.7961,
+     1.0,
+     15
+    ],
+    "estimated_real": [
+     4675,
+     3722,
+     4675
+    ],
+    "by_stratum": {
+     "id|": {
+      "correct": 15
+     }
+    }
+   },
+   "short_case": {
+    "judged": 29,
+    "judgments": {
+     "correct": 29
+    },
+    "population": 1714,
+    "share_correct": [
+     1.0,
+     0.883,
+     1.0,
+     29
+    ],
+    "estimated_correct": [
+     1714,
+     1514,
+     1714
+    ],
+    "share_real": [
+     1.0,
+     0.883,
+     1.0,
+     29
+    ],
+    "estimated_real": [
+     1714,
+     1514,
+     1714
+    ],
+    "by_stratum": {
+     "short_case|(other)": {
+      "correct": 12
+     },
+     "short_case|F. Supp.": {
+      "correct": 1
+     },
+     "short_case|F.2d": {
+      "correct": 4
+     },
+     "short_case|F.3d": {
+      "correct": 4
+     },
+     "short_case|S. Ct.": {
+      "correct": 3
+     },
+     "short_case|S.W.3d": {
+      "correct": 1
+     },
+     "short_case|U.S.": {
+      "correct": 4
+     }
+    }
+   },
+   "supra": {
+    "judged": 15,
+    "judgments": {
+     "correct": 9,
+     "not_citation": 6
+    },
+    "population": 2726,
+    "share_correct": [
+     0.6,
+     0.3507,
+     0.8064,
+     14.1
+    ],
+    "estimated_correct": [
+     1636,
+     956,
+     2198
+    ],
+    "share_real": [
+     0.6,
+     0.3507,
+     0.8064,
+     14.1
+    ],
+    "estimated_real": [
+     1636,
+     956,
+     2198
+    ],
+    "by_stratum": {
+     "supra|": {
+      "correct": 9,
+      "not_citation": 6
+     }
+    }
+   }
+  }
+ },
+ "cl_only": {
+  "judged": 100,
+  "judgments": {
+   "misparsed": 8,
+   "not_citation": 8,
+   "correct": 84
+  },
+  "forms": {
+   "full_case": {
+    "judged": 4,
+    "judgments": {
+     "misparsed": 2,
+     "not_citation": 2
+    },
+    "population": 4,
+    "share_correct": [
+     0.0,
+     0.0,
+     0.4899,
+     4
+    ],
+    "estimated_correct": [
+     0,
+     0,
+     2
+    ],
+    "share_real": [
+     0.5,
+     0.15,
+     0.85,
+     4
+    ],
+    "estimated_real": [
+     2,
+     1,
+     3
+    ],
+    "by_stratum": {
+     "full_case|Cal.": {
+      "misparsed": 1
+     },
+     "full_case|Div.": {
+      "not_citation": 1
+     },
+     "full_case|LA": {
+      "not_citation": 1
+     },
+     "full_case|VT": {
+      "misparsed": 1
+     }
+    }
+   },
+   "id": {
+    "judged": 30,
+    "judgments": {
+     "misparsed": 2,
+     "correct": 28
+    },
+    "population": 43,
+    "share_correct": [
+     0.9333,
+     0.7868,
+     0.9815,
+     30
+    ],
+    "estimated_correct": [
+     40,
+     34,
+     42
+    ],
+    "share_real": [
+     1.0,
+     0.8865,
+     1.0,
+     30
+    ],
+    "estimated_real": [
+     43,
+     38,
+     43
+    ],
+    "by_stratum": {
+     "id|": {
+      "misparsed": 2,
+      "correct": 28
+     }
+    }
+   },
+   "reference": {
+    "judged": 22,
+    "judgments": {
+     "correct": 21,
+     "misparsed": 1
+    },
+    "population": 6578,
+    "share_correct": [
+     0.9545,
+     0.7767,
+     0.9922,
+     21.1
+    ],
+    "estimated_correct": [
+     6279,
+     5109,
+     6527
+    ],
+    "share_real": [
+     1.0,
+     0.8513,
+     1.0,
+     22
+    ],
+    "estimated_real": [
+     6578,
+     5600,
+     6578
+    ],
+    "by_stratum": {
+     "reference|": {
+      "correct": 21,
+      "misparsed": 1
+     }
+    }
+   },
+   "short_case": {
+    "judged": 20,
+    "judgments": {
+     "correct": 20
+    },
+    "population": 48,
+    "share_correct": [
+     1.0,
+     0.8389,
+     1.0,
+     20
+    ],
+    "estimated_correct": [
+     48,
+     40,
+     48
+    ],
+    "share_real": [
+     1.0,
+     0.8389,
+     1.0,
+     20
+    ],
+    "estimated_real": [
+     48,
+     40,
+     48
+    ],
+    "by_stratum": {
+     "short_case|?": {
+      "correct": 20
+     }
+    }
+   },
+   "supra": {
+    "judged": 6,
+    "judgments": {
+     "correct": 6
+    },
+    "population": 6,
+    "share_correct": [
+     1.0,
+     0.6097,
+     1.0,
+     6
+    ],
+    "estimated_correct": [
+     6,
+     4,
+     6
+    ],
+    "share_real": [
+     1.0,
+     0.6097,
+     1.0,
+     6
+    ],
+    "estimated_real": [
+     6,
+     4,
+     6
+    ],
+    "by_stratum": {
+     "supra|": {
+      "correct": 6
+     }
+    }
+   },
+   "unknown": {
+    "judged": 18,
+    "judgments": {
+     "not_citation": 6,
+     "correct": 9,
+     "misparsed": 3
+    },
+    "population": 18,
+    "share_correct": [
+     0.5,
+     0.2903,
+     0.7097,
+     18
+    ],
+    "estimated_correct": [
+     9,
+     5,
+     13
+    ],
+    "share_real": [
+     0.6667,
+     0.4375,
+     0.8372,
+     18
+    ],
+    "estimated_real": [
+     12,
+     8,
+     15
+    ],
+    "by_stratum": {
+     "unknown|": {
+      "not_citation": 6,
+      "correct": 9,
+      "misparsed": 3
+     }
+    }
+   }
+  }
+ }
+}
