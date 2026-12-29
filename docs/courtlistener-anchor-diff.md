@@ -6,7 +6,7 @@ opinions, `corpora/courtlistener-10pct.json`). CourtListener's side is the set o
 `<span class="citation ...">` anchors it puts in each opinion's `html_with_citations`,
 which its own eyecite run generates.
 
-The judgments of the sampled finds below were made by an AI agent (Claude) reading each
+The judgments of the sampled finds below were made by an AI agent reading each
 find in its surrounding text, not by a person. Every judgment is in
 [`data/cl-anchor-diff/judgments.jsonl`](../data/cl-anchor-diff/judgments.jsonl) with its
 context and, where it isn't a plain "correct", a note, so they can be spot-checked.
