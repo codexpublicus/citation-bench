@@ -10,5 +10,15 @@
     "engine": "citare",
     "note": "The expected output is citare's, with the evidence for each divergence in citare's docs/divergences.md. Not a reference for scoring citare."
   },
-  "protocol": 2
+  "protocol": 2,
+  "entries": {
+    "id-section-pin": "`§` pin cites on `Id.` and `Ibid.`",
+    "law-section": "Statute section numbers with letters or Unicode hyphens",
+    "supra-after-parallel": "Supra after parallel citations",
+    "parallel-groups": "Parallel citation groups stay within one decision",
+    "reference-after-parallel": "Reference citations after parallel citations",
+    "year-before-volume": "A year between the case name and the volume",
+    "id-after-parallel": "An id. citation's pin cite in an earlier parallel printing",
+    "reference-names": "Reference names: role words out, surnames in, shared names ambiguous"
+  }
 }
