@@ -1,9 +1,10 @@
 # Publishing plan: results, misses and corrections
 
-A plan for the owner to rule on. Nothing here is built. It covers three things to publish from
+The plan for publishing the bench's results. Nothing here is built yet. The owner ruled on it
+on 2026-12-29; section 8 has the rulings. It covers three things to publish from
 citation-bench: the results (how accurate and how fast each engine is), a running report of
-what the engines miss, and a corrections file for the cases no rule can fix. The open
-decisions are numbered P1 to P16 at the end; the text refers to them where they bite.
+what the engines miss, and a corrections file for the cases no rule can fix. The decisions
+are numbered P1 to P16 at the end; the text refers to them where they bite.
 
 Facts below were read on 2026-11-30 from citation-bench `main` at `57121e1`, citare `v0.7.6`,
 [citation-bench#57](https://github.com/codexpublicus/citation-bench/pull/57) and the rulings
@@ -23,8 +24,8 @@ doesn't open release assets.
 
 The misses report has one worked example and several half-registers:
 
-- [citation-bench#57](https://github.com/codexpublicus/citation-bench/pull/57) (open, not
-  merged) compares citare with CourtListener's `html_with_citations` anchors on 7,574
+- [citation-bench#57](https://github.com/codexpublicus/citation-bench/pull/57) (open
+  on that date, merged 2026-12-29) compares citare with CourtListener's `html_with_citations` anchors on 7,574
   opinions, with 301 sampled finds judged by an AI agent. It produced
   [citare#150](https://github.com/codexpublicus/citare/issues/150) to
   [citare#154](https://github.com/codexpublicus/citare/issues/154) and named four patterns
@@ -453,9 +454,10 @@ What I'd hold the reports to:
 
 ## 7. Phasing
 
-**Phase 0: land what is in flight.** Merge #57 after an owner spot-check of its judgments
-(P14), and [citation-bench#56](https://github.com/codexpublicus/citation-bench/pull/56).
-File the first batch of upstream issues.
+**Phase 0: land what is in flight.** #57 and
+[citation-bench#56](https://github.com/codexpublicus/citation-bench/pull/56) are merged. What
+remains is the owner's spot-check of #57's judgments (P14) and filing the first batch of
+upstream issues.
 
 **Phase 1: the first edition.** The smallest one worth publishing:
 
@@ -486,10 +488,14 @@ resolution accuracy on the same text.
 report link; other engines by adapter; a dataset release of the register if P6 goes that
 way.
 
-## 8. Open decisions
+## 8. Decisions
 
-Each has options and my recommendation. They are numbered P1 to P16 here; they take
-queue labels when they are put to the owner.
+**Ruled 2026-12-29:** go ahead with the first edition on the recommendations below, at
+bench.codexpublicus.org (P5). P9, the terms, is still open: the owner decides it once the
+first edition's draft is ready, and nothing is published before then. P11 is decided in
+phase 3, as recommended.
+
+Each decision is kept as it was put, with its options and the recommendation.
 
 **P1. One edition or two?** (a) One CalVer edition holding results, misses and
 corrections; (b) the results per citare release and the misses report on its own
