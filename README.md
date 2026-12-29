@@ -63,6 +63,11 @@ or commercial tool can be benchmarked without sharing any code.
 | `vectors/divergences/` | Inputs where citare deliberately differs from eyecite ([README](vectors/divergences/README.md)) |
 | `vectors/statutes/` | Statute and court-rule citations by jurisdiction and form, from real opinions ([README](vectors/statutes/README.md)) |
 | `vectors/statutes-proposed/` | Unreviewed statute, rule, constitution and regulation vectors for the forms `vectors/statutes` lacks ([README](vectors/statutes-proposed/README.md)) |
+| `vectors/misses/` | The register's minimal inputs that no other set has ([README](vectors/misses/README.md)) |
+| `misses/` | The misses register: patterns an engine gets wrong, each with an input that shows it ([README](misses/README.md)) |
+| `corrections/` | Citations that need a ruling no pattern can give ([README](corrections/README.md)) |
+| `editions/` | Dated snapshots of the results, the register and the corrections ([README](editions/README.md)) |
+| `site/` | The stylesheet, fonts and icons `bench/render.py` builds the editions' pages with |
 | `baselines/` | Known failures per engine: `citare.known-failures`, and `eyecite.known-differences` for the divergence and statute sets |
 | `tools/export_eyecite.py` | Regenerates `vectors/eyecite-*` from an eyecite release's tests (`tools/_capture_<kind>.py`) |
 | `corpora/` | Corpus manifests: the stare.pub sample's cases with the sha256 of each, and eyecite's comparison sample's files with URL, sha256, row count and provenance |
@@ -75,6 +80,9 @@ or commercial tool can be benchmarked without sharing any code.
 | `bench/baseline.py` | Stores eyecite's runs in `baselines/eyecite/` by key, and restores them |
 | `bench/report.py` | An engine's report: vector scores, statute metrics, corpus speed, diffs against eyecite and an earlier version |
 | `bench/statutes.py` | Statute and court-rule metrics from saved runs: precision, recall and F1 per kind of law, field accuracy, agreement between engines |
+| `bench/misses.py`, `bench/corrections.py` | Check the register and the corrections, and run their inputs through an engine |
+| `bench/edition.py`, `bench/changes.py` | Assemble an edition, and the diff against the one before |
+| `bench/render.py` | Renders the editions as static pages |
 | `bench/verify_statutes.py` | Checks the statute vectors' parts against official sources and lists what needs a person ([`verification/statutes/`](verification/statutes/README.md)) |
 | `baselines/` | citare's known failures, and the stored eyecite runs |
 | `tests/` | Unit tests for the scorer, the diff and the corpus conversion (`mise run check`) |
@@ -94,6 +102,8 @@ mise run report:statutes            # per-kind statute metrics for both engines,
 mise run check                # lint and unit tests
 mise run bench:curated eyecite      # the hand-curated set, the same way as the divergence set
 mise run bench:curated citare
+mise run bench:misses eyecite       # every misses-register entry, against its recorded answer
+mise run site:build --drafts        # the editions as static pages, in _site/
 ```
 
 `mise run verify:statutes` checks the statute vectors against official sources, two of
@@ -242,6 +252,12 @@ Any other engine:
 ```bash
 uv run bench/run.py --adapter "./my-adapter" --vectors vectors/eyecite-2.7.8 --show 5
 ```
+
+### Editions
+
+An edition is a dated snapshot in `editions/`: the results, the misses register, the
+corrections and what changed since the one before. [`editions/README.md`](editions/README.md)
+has the steps, and [`docs/plans/publishing.md`](docs/plans/publishing.md) the design.
 
 ## License
 

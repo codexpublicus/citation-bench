@@ -32,6 +32,13 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: mise run check
+      # The editions as pages, drafts included, to look at before merging. Nothing deploys.
+      - run: mise run site:build --drafts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: site-preview
+          path: _site
+          retention-days: 14
 
   # eyecite against its own vectors has to score 100%; anything less is a bug in the
   # exporter, the adapter or the scorer, not in eyecite.

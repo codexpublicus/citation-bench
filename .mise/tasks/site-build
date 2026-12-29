@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Render the editions as a static site in _site/"
+#MISE alias="site:build"
+#USAGE flag "--drafts" help="render draft editions too"
+set -euo pipefail
+[[ -d _site ]] && rm -r _site
+args=()
+[[ "${usage_drafts:-false}" == true ]] && args+=(--drafts)
+uv run -q bench/render.py ${args[@]+"${args[@]}"} --out _site
