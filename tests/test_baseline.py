@@ -162,3 +162,12 @@ def test_stored_file_is_reproducible(repo, tmp_path):
     first = (baseline.STORE / "vectors.json.gz").read_bytes()
     baseline.save("vectors", tmp_path / "run.json")
     assert (baseline.STORE / "vectors.json.gz").read_bytes() == first
+
+
+def test_eyecite_command_adds_hyperscan_only_when_asked():
+    assert baseline.eyecite_command() == baseline.EYECITE
+    command = baseline.eyecite_command("hyperscan")
+    assert command.startswith(f"uv run -q --with {baseline.HYPERSCAN} --script ")
+    assert command.endswith("adapter.py --tokenizer hyperscan")
+    with pytest.raises(SystemExit):
+        baseline.eyecite_command("other")

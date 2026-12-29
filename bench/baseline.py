@@ -9,6 +9,7 @@ Usage:
   uv run bench/baseline.py restore --or-run TIER OUT.json   run eyecite live on a key miss
   uv run bench/baseline.py run TIER OUT.json         run eyecite over TIER's inputs now
   uv run bench/baseline.py version                   the eyecite version the adapter pins
+  uv run bench/baseline.py command [TOKENIZER]       the adapter's command line for a tokenizer
 
 eyecite's answers to a fixed set of inputs only change when eyecite or the harness does,
 so an engine's CI can diff against a stored eyecite run instead of running eyecite each
@@ -61,6 +62,9 @@ STARE = "stare-pub"  # the stare.pub sample, at the version tools/fetch_stare.py
 TIERS = ("vectors", STARE, *(f"corpus-{s}pct" for s in CORPUS_SIZES))
 MISS = 3  # restore's exit code when the stored run doesn't match the current key
 EYECITE = "uv run -q --script adapters/eyecite/adapter.py"
+# eyecite's optional tokenizer. eyecite 2.7.8's uv.lock has hyperscan 0.7.7, which has no
+# wheel for Python 3.13; 0.9.1 is what `pip install hyperscan` gives.
+HYPERSCAN = "hyperscan==0.9.1"
 TIMEOUT = "900"  # seconds on one input before the adapter is restarted
 RUNNER = "homelab"  # the runner class eyecite-baseline.yml runs on (homelab-public)
 
@@ -71,6 +75,17 @@ def eyecite_version():
     if not m:
         raise SystemExit("adapters/eyecite/adapter.py pins no eyecite version")
     return m.group(1)
+
+
+def eyecite_command(tokenizer="ahocorasick"):
+    """The adapter's command line, with the package a tokenizer needs added to it."""
+    if tokenizer == "ahocorasick":
+        return EYECITE
+    if tokenizer != "hyperscan":
+        raise SystemExit(f"unknown eyecite tokenizer {tokenizer!r}")
+    return EYECITE.replace("--script", f"--with {HYPERSCAN} --script") + (
+        " --tokenizer hyperscan"
+    )
 
 
 def vectors_dir():
@@ -327,10 +342,15 @@ def main(argv=None):
     p.add_argument("tier", choices=TIERS)
     p.add_argument("out", type=Path)
     sub.add_parser("version")
+    p = sub.add_parser("command")
+    p.add_argument("tokenizer", nargs="?", default="ahocorasick")
     args = ap.parse_args(argv)
 
     if args.command == "version":
         print(eyecite_version())
+        return 0
+    if args.command == "command":
+        print(eyecite_command(args.tokenizer))
         return 0
     if args.command == "run":
         return run_eyecite(args.tier, args.out)

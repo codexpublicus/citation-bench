@@ -8,7 +8,7 @@ Usage:
       [--previous-vectors PV.json] [--previous-corpus PC.json] \\
       [--previous-comparison PS.json] [--previous-note TEXT] \\
       [--known-failures FILE] [--link URL] \\
-      [--statute-vectors DIR ... --statute-runs RUN ...]
+      [--statute-vectors DIR ... --statute-runs RUN ...] [--timed RUN ...]
 
 Every input is a run saved by bench/run.py --save (or restored by bench/baseline.py).
 The base runs are eyecite's; the previous runs are the engine's last release. --corpus
@@ -16,7 +16,9 @@ is the primary corpus, the stare.pub sample; --comparison is eyecite's compariso
 sample, reported after it as a secondary score, labelled as such, to read beside
 eyecite's own published numbers. With --statute-runs (each engine's runs over the
 --statute-vectors sets), the report also has bench/statutes.py's precision, recall and
-F1 per kind of law. DIR gets:
+F1 per kind of law. --timed runs are other configurations on the primary corpus, such as
+eyecite's Hyperscan tokenizer: each gets a row in the speed table and nothing else. DIR
+gets:
 
 - bench-report.md: scores per request kind, corpus timing, the ratchet against
   --known-failures, and each diff in full (bench/diff.py's report, capped as usual)
@@ -48,6 +50,43 @@ COMMENT_CAPS = ((20, 40, 10), (10, 15, 8))  # (inputs, change rows, reporters)
 
 def load(path):
     return diff.load(path) if path else None
+
+
+TIMES = ("ms_per_kb", "ms_per_input", "ms_p50", "ms_max", "cold_start_s")
+
+
+def load_timed(paths, corpus):
+    """Runs that are only timed; they have to be over the primary corpus's inputs."""
+    want = {i["id"] for i in corpus["inputs"]}
+    runs = []
+    for path in paths:
+        run = load(path)
+        if {i["id"] for i in run["inputs"]} != want:
+            raise SystemExit(f"{path}: not a run over {corpus_name(corpus)}")
+        runs.append(run)
+    return runs
+
+
+def speed_row(run):
+    """One configuration's timing, and what it ran on."""
+    meta = run["meta"]
+    return {
+        "label": label(run),
+        "tokenizer": (meta.get("engine") or {}).get("tokenizer"),
+        **{k: meta.get(k) for k in TIMES},
+        "host": meta.get("host"),
+    }
+
+
+def machine(host):
+    """`Example CPU, 8 cores, 64.0 GB`, from a run's host block, as far as it says."""
+    host = host or {}
+    parts = [host.get("cpu")]
+    if host.get("cores"):
+        parts.append(f"{host['cores']} cores")
+    if host.get("memory_gb"):
+        parts.append(f"{host['memory_gb']} GB")
+    return ", ".join(p for p in parts if p) or "not recorded"
 
 
 def label(run):
@@ -147,6 +186,7 @@ class Report:
             if args.statute_runs
             else None
         )
+        self.timed = load_timed(args.timed or [], self.corpus)
         self.diffs = {}  # name -> (base run, candidate run, rows, totals)
         self.agreements = {}  # id(run) -> its agreement with eyecite on its corpus
         corpora = [("", self.corpus_base, self.corpus, self.prev_corpus)]
@@ -275,6 +315,27 @@ class Report:
             row("adapter crashes or timeouts", crashed)
         return lines
 
+    def speeds(self):
+        return [speed_row(r) for r in (self.corpus, self.corpus_base, *self.timed)]
+
+    def speed_table(self):
+        """One row per timed configuration, with its machine, when there are extras."""
+        if not self.timed:
+            return []
+        lines = [
+            f"**Speed on `{corpus_name(self.corpus)}`**, one row per configuration.",
+            "",
+            "| | tokenizer | ms/KB | mean ms | median ms | slowest ms | cold start (s) | machine |",
+            "|---|---|---:|---:|---:|---:|---:|---|",
+        ]
+        for s in self.speeds():
+            times = " | ".join(num(s[k]) for k in TIMES)
+            lines.append(
+                f"| `{s['label']}` | {s['tokenizer'] or ''} | {times} "
+                f"| {machine(s['host'])} |"
+            )
+        return [*lines, ""]
+
     def provenance(self):
         meta = self.corpus["meta"]
         lines = [
@@ -354,6 +415,7 @@ class Report:
         ]
         if self.comparison:
             lines += [*self.comparison_table(), ""]
+        lines += self.speed_table()
         lines += self.ratchet_lines()
         if self.prev_comparison and not self.prev_corpus:
             lines += [
@@ -436,6 +498,7 @@ class Report:
             "opinions": primary.pop("opinions"),
             "vectors": {k: {"passed": p, "scored": n} for k, (p, n) in scores.items()},
             **primary,
+            "speed": self.speeds(),
         }
         if self.comparison:
             out["comparison"] = {"name": SECONDARY, **self.corpus_summary("-sample")}
@@ -536,6 +599,12 @@ def main(argv=None):
         type=Path,
         nargs="+",
         help="each engine's runs over the statute vector sets",
+    )
+    ap.add_argument(
+        "--timed",
+        type=Path,
+        nargs="+",
+        help="other configurations' runs on the primary corpus, for the speed table",
     )
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
