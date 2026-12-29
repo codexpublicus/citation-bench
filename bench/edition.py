@@ -374,7 +374,7 @@ def disagreements(directory):
 def agreement(name, role, base, cand):
     """base and cand are (engine, run)."""
     (a, x), (b, y) = base, cand
-    _, t = diff_runs(x, y)
+    _, t = diff_runs(x, y, html_spans=False)
     if t["only_in_base"] or t["only_in_candidate"]:
         raise SystemExit(f"{name}: the two runs don't cover the same inputs")
     by_type = {

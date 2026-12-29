@@ -422,7 +422,9 @@ def agreement_section(results, names):
             f"<li><code>{esc(f)}</code>: {num(n)}</li>"
             for f, n in c["by_field"].items()
         )
-        errors = " and ".join(f"{esc(names[e])} {num(c['errors'][e])}" for e in (a, b))
+        errors = " and ".join(
+            f"{num(c['errors'][e])} from {esc(names[e])}" for e in (a, b)
+        )
         out.append(
             f"<h3>{esc(c['corpus'])} ({esc(c['role'])})</h3>\n"
             f"<p>{num(c['opinions'])} opinions. {pct(c['agreement'])} of the citations either "
@@ -477,7 +479,7 @@ def speed_section(results, names):
                     seconds(row["cold_start_s"]),
                     num(row["citations"]),
                     num(row["errors"]),
-                    esc(row["started"][:10]),
+                    f'<span class="entry">{esc(row["started"][:10])}</span>',
                 ]
             )
         head = ["Engine", "Corpus", "Per KB", "Mean per opinion", "Median", "Slowest"]
@@ -493,7 +495,7 @@ def speed_section(results, names):
             )
         out.append(
             f"<h3>{esc(r['runner'].capitalize())}{flag}</h3>\n<p>{esc(about_host)}.</p>\n{note}"
-            + table(f"Speed, {r['runner']}", head, rows, extra)
+            + table(f"Speed, {r['runner']}", head, rows, extra, text=(1,))
         )
     return "\n".join(out) + "\n"
 
