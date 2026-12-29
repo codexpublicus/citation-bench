@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codexpublicus/citation-bench/schema/miss.schema.json",
+  "title": "Misses-register entry",
+  "description": "One line of misses/register.ndjson: a reproducible pattern an engine gets wrong, or a place where two engines answer differently on purpose. See misses/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "kind", "title", "input", "expected", "instances", "engines", "found_by", "judged_by", "vectors", "links", "opened", "history"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "id": {"type": "string", "pattern": "^M-[0-9]{4,}$", "description": "Sequential, never reused."},
+    "kind": {
+      "enum": ["missed", "spurious", "misparsed", "misresolved"],
+      "description": "missed: a real citation not returned. spurious: a non-citation returned. misparsed: returned with wrong fields or span. misresolved: grouped with the wrong authority, or with none."
+    },
+    "title": {"type": "string", "minLength": 1, "description": "The pattern in one line. It names no engine."},
+    "note": {"type": "string", "description": "What the entry needs said that no other field holds. It names no engine."},
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "input"],
+      "description": "A minimal request that reproduces the pattern.",
+      "properties": {
+        "kind": {"enum": ["find", "resolve"]},
+        "input": {"$ref": "request.schema.json#/$defs/input"},
+        "options": {"$ref": "request.schema.json#/$defs/options"}
+      }
+    },
+    "expected": {"$ref": "#/$defs/answer"},
+    "instances": {
+      "type": "array",
+      "description": "Real occurrences. Empty only with no_instance.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["source", "text", "court", "year"],
+        "properties": {
+          "source": {"type": "object", "required": ["corpus"], "properties": {"corpus": {"type": "string"}, "sha256": {"$ref": "#/$defs/sha256"}, "offset": {"type": "integer", "minimum": 0}}},
+          "text": {"type": "string", "minLength": 1},
+          "court": {"type": ["string", "null"], "description": "null when the source record doesn't name one."},
+          "year": {"type": ["integer", "null"]}
+        }
+      }
+    },
+    "no_instance": {"type": "string", "minLength": 1, "description": "Why there is no real occurrence yet."},
+    "prevalence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["count", "of", "corpus", "method", "judged_by"],
+        "properties": {
+          "count": {"type": "integer", "minimum": 0},
+          "of": {"type": "string", "description": "What was counted, and out of how many."},
+          "corpus": {"type": "string"},
+          "method": {"type": "string"},
+          "interval": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2, "description": "95% interval on the share, for a sampled estimate."},
+          "judged_by": {"enum": ["agent", "owner", "count"], "description": "count: a mechanical count nobody judged."},
+          "held": {"type": "string", "description": "Why no edition publishes this number yet."}
+        }
+      }
+    },
+    "engines": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "version", "status"],
+        "properties": {
+          "name": {"type": "string", "description": "An engine with an adapter, or courtlistener-anchors, a dataset."},
+          "version": {"type": "string"},
+          "commit": {"type": "string"},
+          "returned": {"$ref": "#/$defs/answer", "description": "What the engine returned for input, written by bench/misses.py run and never by hand."},
+          "correct": {"type": "boolean", "description": "Whether returned matches expected, by bench/run.py's scoring."},
+          "observed": {"type": "string", "description": "For a dataset, which can't be run on input: what it has at the instances."},
+          "status": {"enum": ["open", "fixed", "reported-upstream", "fixed-upstream", "divergence", "wont-fix", "exception", "not-affected"]},
+          "fixed_in": {"type": "string", "description": "The release that fixed it."},
+          "pr": {"$ref": "#/$defs/url"},
+          "issue": {"$ref": "#/$defs/url"},
+          "date": {"$ref": "#/$defs/date"},
+          "reason": {"type": "string", "minLength": 1},
+          "disputed": {"$ref": "#/$defs/url", "description": "The open issue disputing this block."}
+        },
+        "oneOf": [{"required": ["returned", "correct"]}, {"required": ["observed"]}],
+        "allOf": [
+          {"if": {"properties": {"status": {"const": "fixed"}}}, "then": {"required": ["fixed_in", "pr"]}},
+          {"if": {"properties": {"status": {"const": "reported-upstream"}}}, "then": {"required": ["issue", "date"]}},
+          {"if": {"properties": {"status": {"const": "fixed-upstream"}}}, "then": {"required": ["issue", "fixed_in"]}},
+          {"if": {"properties": {"status": {"const": "wont-fix"}}}, "then": {"required": ["reason"]}}
+        ]
+      }
+    },
+    "found_by": {"enum": ["corpus-diff", "anchor-diff", "cross-engine", "dataset-review", "user-report", "vector-failure"]},
+    "judged_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["who", "date"],
+      "properties": {"who": {"enum": ["agent", "owner"], "description": "agent: an AI agent."}, "date": {"$ref": "#/$defs/date"}}
+    },
+    "vectors": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string"}},
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "citare": {"type": "array", "items": {"$ref": "#/$defs/url"}, "description": "citare issues and pull requests."},
+        "upstream": {"type": "array", "items": {"$ref": "#/$defs/url"}, "description": "Issues filed with another project."},
+        "upstream_draft": {"$ref": "#/$defs/url", "description": "The draft of an upstream issue nobody has filed."},
+        "divergence": {"$ref": "#/$defs/url", "description": "The entry in citare's docs/divergences.md."},
+        "corrections": {"type": "array", "items": {"type": "string", "pattern": "^C-[0-9]{4,}$"}}
+      }
+    },
+    "opened": {"$ref": "#/$defs/edition", "description": "The edition it first appeared in, or null before one has it."},
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["edition", "engine", "from", "to"],
+        "properties": {"edition": {"$ref": "#/$defs/edition"}, "engine": {"type": "string"}, "from": {"type": ["string", "null"]}, "to": {"type": "string"}}
+      }
+    },
+    "withdrawn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "reason"],
+      "properties": {"date": {"$ref": "#/$defs/date"}, "reason": {"type": "string", "minLength": 1}}
+    }
+  },
+  "if": {"not": {"required": ["no_instance"]}},
+  "then": {"properties": {"instances": {"minItems": 1}}},
+  "$defs": {
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citations"],
+      "properties": {
+        "citations": {"type": "array", "items": {"$ref": "citation.schema.json"}},
+        "resolution": {"$ref": "response.schema.json#/$defs/resolution"}
+      }
+    },
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "edition": {"type": ["string", "null"], "pattern": "^v[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}(\\.[0-9]+)?$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "url": {"type": "string", "pattern": "^https://"}
+  }
+}
