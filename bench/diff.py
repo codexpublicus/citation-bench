@@ -281,6 +281,7 @@ def diff_runs(base, cand):
     # Agreement counts citations on inputs both runs answered without an error.
     both = collections.Counter()
     found = {"base": collections.Counter(), "candidate": collections.Counter()}
+    types = {k: collections.Counter() for k in ("base", "candidate", "both", "changed")}
     for i in shared:
         if not (answered(bi[i]) and answered(ci[i])):
             continue
@@ -288,7 +289,14 @@ def diff_runs(base, cand):
         cc = keyed(ci[i]["response"].get("citations") or [])
         found["base"].update(reporter_of(c) for c in bc.values())
         found["candidate"].update(reporter_of(c) for c in cc.values())
-        both.update(reporter_of(bc[k]) for k, _ in pair(bc, cc)[0])
+        pairs = pair(bc, cc)[0]
+        both.update(reporter_of(bc[k]) for k, _ in pairs)
+        types["base"].update(c.get("type") for c in bc.values())
+        types["candidate"].update(c.get("type") for c in cc.values())
+        types["both"].update(k[0][0] for k, _ in pairs)
+    # Counted as citations_changed is: once per citation in an opinion.
+    changed = {(r["input"], r["citation"]) for r in rows if r["change"] == "changed"}
+    types["changed"].update(citation.split(" ", 1)[0] for _, citation in changed)
     by_reporter = {}
     for r in rows:
         if r["change"] in ("lost", "gained"):
@@ -328,9 +336,7 @@ def diff_runs(base, cand):
         "citations_candidate": n_citations(ci),
         "gained": counts["gained"],
         "lost": counts["lost"],
-        "citations_changed": len(
-            {(r["input"], r["citation"]) for r in rows if r["change"] == "changed"}
-        ),
+        "citations_changed": len(changed),
         "field_changes": dict(fields.most_common()),
         "resolution_changed": counts["resolution"],
         "text_changed": counts["text"],
@@ -344,6 +350,10 @@ def diff_runs(base, cand):
                 key=lambda kv: (-(kv[1]["lost"] + kv[1]["gained"]), kv[0]),
             )
         ),
+        "by_type": {
+            t: {k: types[k][t] for k in types}
+            for t in sorted(types["base"].keys() | types["candidate"].keys())
+        },
         "field_examples": field_examples,
         "errors_base": errored(bi),
         "errors_candidate": errored(ci),
