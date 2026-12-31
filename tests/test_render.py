@@ -7,6 +7,7 @@ import shutil
 import charts
 import pytest
 import render
+from conftest import grown
 
 # The newest edition in the repo. The tests that need a draft copy it as one.
 NEWEST = max((render.ROOT / "editions").glob("v*"), key=lambda d: render.order(d.name))
@@ -420,6 +421,39 @@ def test_a_draft_reaches_the_front_page_only_when_asked_for(tmp_path):
         front = (out / "index.html").read_text("utf-8")
         assert f"<dd>{edition}</dd>" in front
         assert ("v2027.01.05" in front) == drafts
+
+
+@pytest.fixture
+def six(tmp_path, monkeypatch):
+    d = as_edition(tmp_path, "v2027.01.05")
+    results = grown(json.loads((d / "results.json").read_text("utf-8")), monkeypatch)
+    manifest = json.loads((d / "manifest.json").read_text("utf-8"))
+    known = {e["name"] for e in manifest["engines"]}
+    manifest["engines"] += [
+        {**e, "url": "https://example.org/"}
+        for e in results["engines"]
+        if e["name"] not in known
+    ]
+    (d / "results.json").write_text(json.dumps(results), encoding="utf-8")
+    (d / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    render.build(d.parent, tmp_path / "out", drafts=False)
+    return tmp_path / "out"
+
+
+def test_six_engines(six):
+    text = (six / "index.html").read_text("utf-8")
+    lists = re.findall(r'<ul class="bars".*?</ul>', text, re.DOTALL)
+    assert len(lists) == 3 + 8 + 4 + 1
+    for i, bars in enumerate(lists):
+        rows = re.findall(r'<li class="(e\d)"><span class="who">([^<]+)', bars)
+        assert len(rows) == (7 if i < 3 else 6)
+        for color, who in rows:
+            name = who.split(" (")[0]
+            assert color == f"e{charts.COLORS[name]}"
+    assert re.search(r'<li class="e1"><span class="who">citare', text)
+    assert re.search(r'<li class="e2"><span class="who">eyecite', text)
+    pairs = re.search(r'<table class="pairs">.*?</table>', text, re.DOTALL)[0]
+    assert len(re.findall(r'<td class="s\d', pairs)) == 15
 
 
 def test_short_names_stay_apart():
