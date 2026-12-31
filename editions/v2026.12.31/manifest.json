@@ -1,6 +1,6 @@
 {
- "edition": "v2026.12.29",
- "draft": true,
+ "edition": "v2026.12.31",
+ "draft": false,
  "previous": null,
  "terms": {
   "license": "CC-BY-NC-ND-4.0",
@@ -9,7 +9,7 @@
   "note": "Quoted opinion text and eyecite's test vectors keep their own terms, named in citation-bench's README and NOTICE."
  },
  "citation_bench": {
-  "commit": "2aa2eaf1529c131423b9826f0be7d5262b9090e2",
+  "commit": "462cd6e01a22f14470054e11eca819fe35e50057",
   "note": "The commit the edition was built from."
  },
  "engines": [
@@ -62,8 +62,8 @@
    "runner": "homelab",
    "engine": "eyecite",
    "source": "stored run, baselines/eyecite/vectors.json.gz",
-   "sha256": "67a3c0b2439ff3bc2e4fbb56e86ba17adef004e13e7555dd4cd483b40737b7f1",
-   "key": "d179faf9074811be391b123b3b19af6cf02e1f9b10c37fd61105980683828b27"
+   "sha256": "342f282a1d3601ac25572da6ba8f2e9124e390ea5414601ad9294e5785c8cdfc",
+   "key": "3bc242519185ebb2a8c085f27c767a405c35e7fabfaba816a2780a105a227329"
   },
   {
    "role": "corpus",
@@ -80,8 +80,8 @@
    "runner": "homelab",
    "engine": "eyecite",
    "source": "stored run, baselines/eyecite/stare-pub.json.gz",
-   "sha256": "48f2c36c1c8f0761f3c734cf96cd7ad56453c7497fc63e1d7fe16f562af3ada1",
-   "key": "78f4e75fe73a93fd540eaf5a57488491e30d225b44fa35c30d9fa2aa4c2cf7a5"
+   "sha256": "ba3dfdae8c521a8c63aef401421ac8a15250de15aea94111202f090766f9b604",
+   "key": "bb5b71cc5079c3daf60359eed9967ea93788ffc0e2b68b830fc4f845c7be4be2"
   },
   {
    "role": "corpus",
@@ -98,105 +98,79 @@
    "runner": "homelab",
    "engine": "eyecite",
    "source": "stored run, baselines/eyecite/corpus-10pct.json.gz",
-   "sha256": "2c07865b7a8a41ff9c51ebd43a05798b64ee09b674b27164522a5c3176ed8add",
-   "key": "038d35c3d0721a74845ea380f2e4bbf4ccad85e91ae20a6bf3fd0a0b31501f76"
+   "sha256": "4582f0a00da58606e4f0c0cdf08c5f151f76671d98f9a992340f26962619fe94",
+   "key": "19a6d14475481256774240bc0cf6b77a422683e064042b31bc724aa4dba8bc6d"
   },
   {
    "role": "set",
    "name": "statutes",
    "engine": "citare",
    "source": "run for this edition; only the answers are used",
-   "sha256": "f409a466a8271a9be071f081179195c838e8befed38e75210307597a57bb4c2a"
+   "sha256": "74b00b9a1a4bacd93f2ddc667682b6811a1b037e6c592ec4ffd73183409e8e4d"
   },
   {
    "role": "set",
    "name": "statutes",
    "engine": "eyecite",
    "source": "run for this edition; only the answers are used",
-   "sha256": "5e9ec7bf5a2d67d043196096cb064b9508f4519c6492e261c744eff5acf9e9d3"
+   "sha256": "e3fb59d56cb8411654ccd2c7559af50644a475362e06d97737470d433b10a635"
   },
   {
    "role": "set",
    "name": "curated",
    "engine": "citare",
    "source": "run for this edition; only the answers are used",
-   "sha256": "a72650bb98c0135e11362a22ad005b89c8e9a6b3278de30f968b79b5d881fcce"
+   "sha256": "4dcf802037510f3c4051d92c21b96a589f9bfd40d49acf4d6e8fea1128e897a7"
   },
   {
    "role": "set",
    "name": "curated",
    "engine": "eyecite",
    "source": "run for this edition; only the answers are used",
-   "sha256": "8bf11841f6702b28ca0f93a0a4ee737f7ac228ed931711e05bf4d54a6ac1cf05"
+   "sha256": "2af2d5e91444bab2203eb302ee8f734f562a3266fbfc197bdcf7e28fa7b7a2be"
   },
   {
    "role": "set",
    "name": "cap-slugs",
    "engine": "citare",
    "source": "run for this edition; only the answers are used",
-   "sha256": "8819529054539395ce09d1119fa89c7ea04a014700b2b0a7542686d762f0b417"
+   "sha256": "28ea6db4fe3f2823d5c8773a119b1e6769862bf3f9400426f5fcedbe9cf79faf"
   },
   {
    "role": "set",
    "name": "cap-slugs",
    "engine": "eyecite",
    "source": "run for this edition; only the answers are used",
-   "sha256": "f8b38650a5cb9e87ecd9fad8155bb2e7fe8029d906ecddded205c13aaebb7fa5"
+   "sha256": "7e5297acc48146c73e190f97064544611d3408980030404013da97fdb8d679ec"
   },
   {
    "role": "set",
    "name": "divergences",
    "engine": "citare",
    "source": "run for this edition; only the answers are used",
-   "sha256": "d4bb0a3b2022ace5a7da2a89f3705829d382d4e63dea831f42af84edf50c6123"
+   "sha256": "30b8880ab80c5d6a265bb41874e1b8b893efe8243fec5321c7a4295fe273de99"
   },
   {
    "role": "set",
    "name": "divergences",
    "engine": "eyecite",
    "source": "run for this edition; only the answers are used",
-   "sha256": "1efa4350a037fd3ac40dab0fe812684d9b4ced7da0c75f1f61f60d9374385625"
+   "sha256": "cc2692dd19a1d237d5589274bfa30b2add0cb4245fe42f659d9d717ae0e967de"
   },
   {
-   "role": "speed",
+   "role": "timing",
    "name": "stare-pub-v2026.10.22",
-   "engine": "citare",
-   "runner": "draft machine",
-   "draft_only": true,
-   "source": "run for this draft",
-   "sha256": "039c538b94998bfbac4893d82a7c33ce3cf61bf47ee08b23a0ff278e7bb33b42"
-  },
-  {
-   "role": "speed",
-   "name": "stare-pub-v2026.10.22",
-   "engine": "eyecite",
-   "runner": "draft machine",
-   "draft_only": true,
-   "source": "run for this draft",
-   "sha256": "89b0161ed88c0cef54c86deae55189c8890f82f777f380b432d36d32a39efd0c"
-  },
-  {
-   "role": "speed",
-   "name": "stare-pub-v2026.10.22",
-   "engine": "eyecite",
-   "runner": "draft machine",
-   "draft_only": true,
-   "source": "run for this draft",
-   "sha256": "a4f3b1a401c74b5e6783e2e2a84f3afdc046de0597724859a445c947012b9efc"
+   "source": "timing rounds",
+   "runner": "homelab",
+   "sha256": "de3e08faaae70e3e4f90343247bf2e8f08b6c76ef1beb487aa051534ad284a1a",
+   "url": "https://github.com/codexpublicus/citation-bench/actions/runs/53018683711",
+   "path": "timings/citare-v0.7.6.json"
   }
  ],
  "runners": [
   {
    "runner": "homelab",
    "draft_only": false,
-   "host": {
-    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
-    "machine": "x86_64"
-   }
-  },
-  {
-   "runner": "draft machine",
-   "draft_only": true,
    "host": {
     "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
     "machine": "x86_64",
@@ -210,6 +184,7 @@
  "reproduce": [
   "mise run corpus:fetch",
   "CITARE_PATH=../citare CITARE_LABEL=citare-v0.7.6 mise run report:citare --size 10",
-  "mise run edition:build v2026.12.29 --tag v0.7.6 --citare-path ../citare"
+  "mise run bench:timing --tag v0.7.6 --citare-path ../citare",
+  "mise run edition:build v2026.12.31 --tag v0.7.6 --citare-path ../citare"
  ]
 }
