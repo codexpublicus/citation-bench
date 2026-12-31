@@ -7,7 +7,9 @@ opinions, `corpora/courtlistener-10pct.json`). CourtListener's side is the set o
 which its own eyecite run generates.
 
 The judgments of the sampled finds below were made by an AI agent reading each
-find in its surrounding text, not by a person. Every judgment is in
+find in its surrounding text, not by a person. 30 of them are drawn for a person to check in
+[`data/cl-anchor-diff/owner-check.md`](../data/cl-anchor-diff/owner-check.md), which is blank so
+far. Every judgment is in
 [`data/cl-anchor-diff/judgments.jsonl`](../data/cl-anchor-diff/judgments.jsonl) with its
 context and, where it isn't a plain "correct", a note, so they can be spot-checked.
 
@@ -63,6 +65,26 @@ preparation picks).
 | journal | 127 | 153 | 0 |
 | unknown (a bare `§ 17.15.1` and the like) | 0 | 11,527 | 18 |
 | **all** | 125,158 | 31,818 | 6,697 |
+
+The CourtListener-only column sorts anchors by the anchor's own text, and that isn't always
+the citation's form. The 4 in the full case row are the anchors whose text reads as a full case
+citation. Others are anchors on part of one, filed under the form that part looks like:
+
+| judgment | filed as | anchor text | the full case citation in the opinion |
+|---|---|---|---|
+| L005 | id. | `id., 210` | `State v. McNally, 34 id., 210` (34 Me. 210) |
+| L018 | id. | `Id. 487` | `1 S. & R. 144; 3 Id. 487` (3 Serg. & Rawle 487) |
+| L027 | id. | `Id. 386` | `3 East 548; 6 Id. 386` (6 East 386) |
+| L028 | id. | `ibid.` | `Thigpen v. Leigh, 93 N.C. 47; Lawrence v. Hester, ibid., 79` (93 N.C. 79) |
+| L031 | id. | `id. 317` | `City of Chicago v. Kluever, 257 id. 317` (257 Ill. 317) |
+| L044 | reference | `Southern Pacific Railroad` | `People v. Southern Pacific Railroad, 105 California, 576` |
+| L089 | unknown | `17 S.E.2` | `17 S.E.2 d 810` |
+
+L100 is the same kind of thing for an annotation: `7 A.L.R.3`, filed as unknown, is the start of
+`7 A.L.R.3 d 414`. I found these by reading the 100 judged anchors. All 18 unknown anchors were
+judged, but only 30 of the 43 id. anchors and 22 of the 6,578 references were, so there are
+likely more in those two rows. The judgments are as the agent made them: it marked L005 and L031
+misparsed, and L018, L027 and L028, which are the same shape, correct.
 
 The anchor classes show what CourtListener attempts. Full case citations are anchored
 whether or not CourtListener resolves them (82,210 linked, 5,885 `no-link`, 5,011
@@ -127,8 +149,13 @@ CourtListener-only anchors:
 | supra | 6 | 6 | 6 | 0 | 0 |
 | unknown | 18 | 18 | 9 | 3 | 6 |
 
-On full case citations citare misses essentially nothing CourtListener has: four anchors in
-7,574 opinions, two of them not citations at all and two garbled in the source. The real gap
+Of the four anchors whose text reads as a full case citation, two aren't citations at all and
+two are garbled in the source. That isn't the count of full case citations citare misses: seven
+more of the 100 judged anchors sit on part of one (the table under
+[What CourtListener anchors](#what-courtlistener-anchors)), and citare finds none of the seven.
+One of the seven is among the 22 judged references. That stratum has 6,578 anchors, and 1 in 22
+of them is anywhere from about 50 to 1,400 (95% Wilson interval), so the sample is too small to
+say how many there are. The larger gap
 on CourtListener's side is references, which citare's `reference` type barely covers (64
 matched, 6,578 missed).
 
