@@ -7,7 +7,12 @@ opinions, `corpora/courtlistener-10pct.json`). CourtListener's side is the set o
 which its own eyecite run generates.
 
 The judgments of the sampled finds below were made by an AI agent reading each
-find in its surrounding text, not by a person. Every judgment is in
+find in its surrounding text, not by a person. On 2026-12-31 a second agent judged 88 of
+the 301 again, without seeing the first answers and with the full opinions, most of them from
+stare.pub: every id. and supra, and the rest of the 30 in
+[`data/cl-anchor-diff/owner-check.md`](../data/cl-anchor-diff/owner-check.md). 22 came out
+differently, all of them id. Each of the 22 was then read again in its opinion, also by an agent, and changed
+([Second check](#second-check)). The other 213 have been judged once. Every judgment is in
 [`data/cl-anchor-diff/judgments.jsonl`](../data/cl-anchor-diff/judgments.jsonl) with its
 context and, where it isn't a plain "correct", a note, so they can be spot-checked.
 
@@ -64,6 +69,26 @@ preparation picks).
 | unknown (a bare `§ 17.15.1` and the like) | 0 | 11,527 | 18 |
 | **all** | 125,158 | 31,818 | 6,697 |
 
+The CourtListener-only column sorts anchors by the anchor's own text, and that isn't always
+the citation's form. The 4 in the full case row are the anchors whose text reads as a full case
+citation. Others are anchors on part of one, filed under the form that part looks like:
+
+| judgment | filed as | anchor text | the full case citation in the opinion |
+|---|---|---|---|
+| L005 | id. | `id., 210` | `State v. McNally, 34 id., 210` (34 Me. 210) |
+| L018 | id. | `Id. 487` | `1 S. & R. 144; 3 Id. 487` (3 Serg. & Rawle 487) |
+| L027 | id. | `Id. 386` | `3 East 548; 6 Id. 386` (6 East 386) |
+| L028 | id. | `ibid.` | `Thigpen v. Leigh, 93 N.C. 47; Lawrence v. Hester, ibid., 79` (93 N.C. 79) |
+| L031 | id. | `id. 317` | `City of Chicago v. Kluever, 257 id. 317` (257 Ill. 317) |
+| L044 | reference | `Southern Pacific Railroad` | `People v. Southern Pacific Railroad, 105 California, 576` |
+| L089 | unknown | `17 S.E.2` | `17 S.E.2 d 810` |
+
+L100 is the same kind of thing for an annotation: `7 A.L.R.3`, filed as unknown, is the start of
+`7 A.L.R.3 d 414`. I found these by reading the 100 judged anchors. All 18 unknown anchors were
+judged, but only 30 of the 43 id. anchors and 22 of the 6,578 references were, so there are
+likely more in those two rows. All five id. rows are judged misparsed: the anchor drops the
+volume, and the four that are linked go to another case.
+
 The anchor classes show what CourtListener attempts. Full case citations are anchored
 whether or not CourtListener resolves them (82,210 linked, 5,885 `no-link`, 5,011
 `multiple-matches` among the matched ones). Short cites, supras and references are anchored
@@ -93,6 +118,26 @@ Shares are stratified estimates over a form's strata. The 95% intervals are Wils
 on Kish's effective sample size, which equals the sample size wherever every stratum came
 out unanimous. `stats` reproduces them ([`stats.json`](../data/cl-anchor-diff/stats.json)).
 
+### Second check
+
+The first agent judged id. from the text around it and called 43 of the 45 correct. The second
+looked for what each id. refers to:
+
+- 11 point at something that isn't legal authority: a complaint, a brief or its appendix, a
+  transcript, an agency's filing in the case, a committee's report in the proceeding, an
+  agreement, or an earlier part of the same opinion. An id. to one of those is judged "not a
+  citation", as a supra to a note in the same opinion already was. 7 are citare's and 4
+  CourtListener's.
+- 11 are real, and CourtListener links them to the wrong case. In opinion 3375736 four
+  footnotes citing Jackson-Shaw are linked to Bannon, a case Jackson-Shaw cited. In opinion
+  2427296 the id. is to Conway v. Wilhoit and the link is to Pulido v. Bennett, which Conway
+  was quoting.
+
+An id. to a published report outside the case counts as a citation (C175, a National Research
+Council report), and so does one to a committee report or an agency order (L029, L030). None of
+the 21 supras changed. Both answers, what each find refers to and the evidence are in
+[`second-check.jsonl`](../data/cl-anchor-diff/second-check.jsonl).
+
 ## Results
 
 citare-only finds:
@@ -102,19 +147,19 @@ citare-only finds:
 | full case | 1,885 | 110 | 98.2% (93.6 to 99.5) | 1,850 (1,764 to 1,875) |
 | short case | 1,714 | 29 | 100% (88.3 to 100) | 1,714 (1,514 to 1,714) |
 | statute or rule | 9,112 | 25 | 100% (86.7 to 100) | 9,112 (7,898 to 9,112) |
-| id. | 4,675 | 15 | 100% (79.6 to 100) | 4,675 (3,722 to 4,675) |
+| id. | 4,675 | 15 | 53.3% (29.5 to 75.8) | 2,493 (1,378 to 3,541) |
 | supra | 2,726 | 15 | 60% (35.1 to 80.6) | 1,636 (956 to 2,198) |
 | journal | 153 | 7 | 100% (64.6 to 100) | 153 (99 to 153) |
 
-None of the 201 was a real citation misparsed; the 8 failures are all "not a citation".
+None of the 201 was a real citation misparsed; the 15 failures are all "not a citation".
 
 **Headline.** Of citare's 95,049 full case citations, 1,850 (95% interval 1,764 to 1,875)
 are real citations that CourtListener's anchors don't have: **19.5 per 1,000** (18.6 to
 19.7). Counting short cites too, it's 3,564 of 110,714, or 32.2 per 1,000 (29.6 to 32.4,
-from the two forms' bounds added together). Across every judged form, about 19,100 of
-citare's 156,976 citations (16,000 to 19,700) are real and absent from CourtListener's
-anchors, 122 per 1,000. Most of that is statutes (9,112, which CourtListener anchors only
-where eyecite's laws table knows the code) and id. (4,675). The 11,527 bare-section citations aren't judged or counted here.
+from the two forms' bounds added together). Across every judged form, about 17,000 of
+citare's 156,976 citations (13,600 to 18,600) are real and absent from CourtListener's
+anchors, 108 per 1,000. Most of that is statutes (9,112, which CourtListener anchors only
+where eyecite's laws table knows the code) and id. (2,493). The 11,527 bare-section citations aren't judged or counted here.
 
 CourtListener-only anchors:
 
@@ -122,13 +167,18 @@ CourtListener-only anchors:
 |---|---:|---:|---:|---:|---:|
 | full case | 4 | 4 | 0 | 2 | 2 |
 | reference | 6,578 | 22 | 21 | 1 | 0 |
-| id. | 43 | 30 | 28 | 2 | 0 |
+| id. | 43 | 30 | 13 | 13 | 4 |
 | short case | 48 | 20 | 20 | 0 | 0 |
 | supra | 6 | 6 | 6 | 0 | 0 |
 | unknown | 18 | 18 | 9 | 3 | 6 |
 
-On full case citations citare misses essentially nothing CourtListener has: four anchors in
-7,574 opinions, two of them not citations at all and two garbled in the source. The real gap
+Of the four anchors whose text reads as a full case citation, two aren't citations at all and
+two are garbled in the source. That isn't the count of full case citations citare misses: seven
+more of the 100 judged anchors sit on part of one (the table under
+[What CourtListener anchors](#what-courtlistener-anchors)), and citare finds none of the seven.
+One of the seven is among the 22 judged references. That stratum has 6,578 anchors, and 1 in 22
+of them is anywhere from about 50 to 1,400 (95% Wilson interval), so the sample is too small to
+say how many there are. The larger gap
 on CourtListener's side is references, which citare's `reference` type barely covers (64
 matched, 6,578 missed).
 
@@ -163,7 +213,9 @@ matched, 6,578 missed).
   all internal cross-references, which citare reports as supra citations: `See supra notes
   16-18` (opinion 1834597), `the authorities cited supra` (opinion 1628750), `discussed supra
   at n. 2` (opinion 533636). Six of 15 sampled supras are of this kind, so roughly 40% of
-  citare-only supras (19 to 65%) aren't citations.
+  citare-only supras (19 to 65%) aren't citations. 7 of the 15 sampled id. are the same kind of
+  miss: citare reports `Id. ¶¶ 4, 198` (opinion 2377644), which points at the complaint, as a
+  citation.
 
 ## Patterns in the CourtListener-only anchors
 
@@ -183,7 +235,7 @@ matched, 6,578 missed).
   (opinion 4582959), `the August 6, 2012 family court order` linked to Delta Air Lines v.
   August (opinion 4025615), `May 2011` (opinion 2705502). Docket numbers read as full
   citations: `No. 93 LA 11` (opinion 2131580), `2020-026030-CA-01 Div. 30` (opinion 6328098).
-  8 of the 100 sampled anchors aren't citations.
+  Those are 8 of the 100 sampled anchors; 4 more are id. to a record document.
 - **Garbled source text that only CourtListener partly reads.** `1 07 Cal. 629` anchored as
   `07 Cal. 629` (opinion 5448598), `7 A.L.R.3 d 414` anchored as `7 A.L.R.3` (opinion
   2323890), `2007 7 Pursuant ... VT 31` anchored as `7 VT 31` (opinion 4268604). citare finds

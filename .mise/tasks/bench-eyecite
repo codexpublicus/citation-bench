@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 #MISE description="Score eyecite against the vectors (should be 100%)"
 #MISE alias="bench:eyecite"
+# EYECITE_TOKENIZER=hyperscan runs eyecite's other tokenizer, which gives a different answer
+# on the vectors in baselines/eyecite-hyperscan.known-differences.
 set -euo pipefail
-uv run -q bench/run.py --adapter "uv run -q --script adapters/eyecite/adapter.py" \
-  --vectors "${VECTORS:-vectors/eyecite-$(uv run -q bench/baseline.py version)}" "$@"
+tokenizer="${EYECITE_TOKENIZER:-ahocorasick}"
+known=()
+[[ "$tokenizer" == ahocorasick ]] || known=(--known-failures "baselines/eyecite-$tokenizer.known-differences")
+uv run -q bench/run.py --adapter "$(uv run -q bench/baseline.py command "$tokenizer")" \
+  --vectors "${VECTORS:-vectors/eyecite-$(uv run -q bench/baseline.py version)}" "${known[@]}" "$@"

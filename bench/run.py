@@ -14,8 +14,8 @@ Vectors carry a request kind (find, resolve or annotate; see docs/protocol.md), 
 report breaks scores down by kind. Inputs without an `expected` answer are sent and
 saved but not scored, so the same runner serves corpora that have no answers yet.
 
-With --save, the run also writes every response with its timing and the run's metadata,
-which bench/diff.py compares across engines or versions.
+With --save, the run also writes every response with its timing and the run's metadata
+(the machine's CPU, cores and memory included; bench/host.py), which bench/diff.py compares across engines or versions.
 
 Timing: the adapter first answers a probe request, so its startup is reported once as
 the cold start, and each input is timed from the reply before it (ms per input and per
@@ -28,13 +28,16 @@ import collections
 import dataclasses
 import datetime
 import json
-import platform
 import shlex
 import subprocess
 import sys
 import threading
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from host import host
 
 PROTOCOL = 2
 SAVE_FORMAT = "citation-bench-results/1"
@@ -338,11 +341,7 @@ def save_results(path, label, args, vectors, run, results):
         "scored": len(results),
         "passed": sum(not bad for bad in results.values()),
         "bench_commit": git_commit(ROOT),
-        "host": {
-            "platform": platform.platform(),
-            "machine": platform.machine(),
-            "python": platform.python_version(),
-        },
+        "host": host(),
     }
     inputs = [
         {

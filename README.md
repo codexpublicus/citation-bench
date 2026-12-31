@@ -92,6 +92,7 @@ or commercial tool can be benchmarked without sharing any code.
 ```bash
 mise install
 mise run bench:eyecite        # eyecite against its own vectors (should be 100%)
+EYECITE_TOKENIZER=hyperscan mise run bench:eyecite  # eyecite's other tokenizer
 mise run bench:citare         # citare against the same vectors
 mise run export:eyecite 2.7.8 # regenerate the vectors from an eyecite tag
 mise run bench:divergences eyecite  # the divergence set; fails only outside its baseline
@@ -185,6 +186,11 @@ non-empty column of `xml_harvard`, `html_lawbox`, `html_columbia`, `html_anon_20
 `html` with any `<?xml ?>` declaration removed, or else `plain_text`, all of it as `html`
 with the `html` and `inline_whitespace` clean steps.
 
+`corpus:run eyecite --tokenizer hyperscan` runs eyecite's other tokenizer
+(`HyperscanTokenizer`, with the version of the hyperscan package `bench/baseline.py` pins)
+and saves the run as `eyecite-hyperscan.json`. Every saved run's `host` block has the CPU
+model, core counts, memory and load average of the machine it ran on (`bench/host.py`).
+
 The report gives each engine's time per opinion and per KB of input, the median, the
 slowest opinion and a cold start (process start to the reply to a one-citation probe,
 reported apart from the per-opinion times). Then the agreement rate (citations found by
@@ -242,6 +248,9 @@ eyecite (from its stored run, or a live one on a key miss) and against an earlie
 The stare.pub sample is the primary score. eyecite's comparison sample (`--size` picks
 the file) follows in a table of its own, labelled as the secondary score, with its own
 `comparison` block in `summary.json` and its own `vs-eyecite-sample.csv`.
+The speed table has a row per configuration on the stare.pub sample: citare, eyecite with
+`AhocorasickTokenizer` (its default, and the stored run), and eyecite with
+`HyperscanTokenizer`, which `report:citare` runs live. Each row names the machine it ran on.
 `--previous DIR` takes the earlier run's `vectors.json`, `stare-pub-<version>.json` and
 `corpus-<size>pct.json`, using whichever are there; an earlier citare saved before the
 stare.pub sample is compared on the comparison sample only, and the report says so.
