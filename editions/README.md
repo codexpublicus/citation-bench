@@ -21,7 +21,7 @@ day). [docs/plans/publishing.md](../docs/plans/publishing.md) has the design.
 3. Build the edition from a commit on `main`, which the manifest names:
 
    ```bash
-   mise run edition:build v2027.01.15 --tag v0.7.6 --previous editions/v2026.12.29
+   mise run edition:build v2027.01.15 --tag v0.7.6 --previous editions/v2026.12.31
    ```
 
    citare's corpus and conformance runs are the assets on its GitHub release, and eyecite's

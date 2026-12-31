@@ -1,7 +1,7 @@
 {
  "schema_version": "1.0.0",
- "edition": "v2026.12.29",
- "draft": true,
+ "edition": "v2026.12.31",
+ "draft": false,
  "engines": [
   {
    "name": "citare",
@@ -772,71 +772,6 @@
     "runner": "homelab",
     "draft_only": false,
     "host": {
-     "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
-     "machine": "x86_64"
-    },
-    "rows": [
-     {
-      "engine": "citare",
-      "corpus": "stare-pub-v2026.10.22",
-      "inputs": 1000,
-      "ms_per_kb": 0.5209,
-      "ms_mean": 5.4468,
-      "ms_median": 1.4043,
-      "ms_max": 186.6577,
-      "cold_start_s": 0.0407,
-      "citations": 21483,
-      "errors": 0,
-      "started": "2026-11-18T10:17:05+00:00"
-     },
-     {
-      "engine": "eyecite",
-      "corpus": "stare-pub-v2026.10.22",
-      "inputs": 1000,
-      "ms_per_kb": 6.7361,
-      "ms_mean": 70.4326,
-      "ms_median": 11.7212,
-      "ms_max": 2275.8203,
-      "cold_start_s": 0.4415,
-      "citations": 20685,
-      "errors": 2,
-      "started": "2026-10-23T00:56:12+00:00",
-      "tokenizer": "AhocorasickTokenizer"
-     },
-     {
-      "engine": "citare",
-      "corpus": "courtlistener-10pct",
-      "inputs": 7632,
-      "ms_per_kb": 0.8495,
-      "ms_mean": 9.8903,
-      "ms_median": 5.6536,
-      "ms_max": 593.2243,
-      "cold_start_s": 0.0432,
-      "citations": 164096,
-      "errors": 0,
-      "started": "2026-11-18T10:17:13+00:00"
-     },
-     {
-      "engine": "eyecite",
-      "corpus": "courtlistener-10pct",
-      "inputs": 7632,
-      "ms_per_kb": 14.6187,
-      "ms_mean": 170.2004,
-      "ms_median": 27.4962,
-      "ms_max": 172222.7748,
-      "cold_start_s": 0.4947,
-      "citations": 160687,
-      "errors": 11,
-      "started": "2026-10-23T00:59:48+00:00",
-      "tokenizer": "AhocorasickTokenizer"
-     }
-    ],
-    "note": "These runs were saved before the bench recorded the CPU, cores and memory."
-   },
-   {
-    "runner": "draft machine",
-    "draft_only": true,
-    "host": {
      "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
      "machine": "x86_64",
      "cpu": "Intel(R) Xeon(R) Gold 6134 CPU @ 3.20GHz",
@@ -844,53 +779,166 @@
      "logical_cpus": 32,
      "memory_gb": 251.5
     },
+    "method": {
+     "rounds": 7,
+     "load_threshold": 8.0,
+     "wait_limit_s": 90,
+     "rounds_above_threshold": 2,
+     "load": [
+      4.91,
+      15.3
+     ],
+     "run_url": "https://github.com/codexpublicus/citation-bench/actions/runs/53018683711",
+     "file": "https://github.com/codexpublicus/citation-bench/blob/462cd6e01a22f14470054e11eca819fe35e50057/timings/citare-v0.7.6.json"
+    },
     "rows": [
      {
       "engine": "citare",
       "corpus": "stare-pub-v2026.10.22",
       "inputs": 1000,
-      "ms_per_kb": 0.5287,
-      "ms_mean": 5.5286,
-      "ms_median": 1.3865,
-      "ms_max": 195.853,
-      "cold_start_s": 0.0404,
+      "ms_per_kb": 0.5536,
+      "ms_mean": 5.7885,
+      "ms_median": 1.4609,
+      "ms_max": 213.6607,
+      "cold_start_s": 0.0442,
+      "spread": {
+       "ms_per_kb": [
+        0.5215,
+        0.6122
+       ],
+       "ms_mean": [
+        5.4529,
+        6.4014
+       ],
+       "ms_median": [
+        1.4498,
+        1.6391
+       ],
+       "ms_max": [
+        183.2627,
+        237.3777
+       ],
+       "cold_start_s": [
+        0.0403,
+        0.0472
+       ]
+      },
+      "rounds_ms_per_kb": [
+       0.5215,
+       0.5369,
+       0.5928,
+       0.5536,
+       0.5998,
+       0.6122,
+       0.5338
+      ],
       "citations": 21483,
       "errors": 0,
-      "started": "2026-12-29T17:53:34+00:00",
-      "load_1m": 4.47
+      "started": "2026-12-31T18:45:33+00:00",
+      "load": [
+       4.91,
+       15.3
+      ]
      },
      {
       "engine": "eyecite",
       "corpus": "stare-pub-v2026.10.22",
       "inputs": 1000,
-      "ms_per_kb": 6.4541,
-      "ms_mean": 67.4842,
-      "ms_median": 10.8862,
-      "ms_max": 2313.1984,
-      "cold_start_s": 0.3715,
+      "ms_per_kb": 6.4657,
+      "ms_mean": 67.6062,
+      "ms_median": 11.2303,
+      "ms_max": 2291.9108,
+      "cold_start_s": 0.3926,
+      "spread": {
+       "ms_per_kb": [
+        6.0054,
+        6.8842
+       ],
+       "ms_mean": [
+        62.7925,
+        71.9814
+       ],
+       "ms_median": [
+        9.9398,
+        11.7193
+       ],
+       "ms_max": [
+        2147.6461,
+        2578.3287
+       ],
+       "cold_start_s": [
+        0.366,
+        0.4237
+       ]
+      },
+      "rounds_ms_per_kb": [
+       6.1647,
+       6.2089,
+       6.4657,
+       6.561,
+       6.0054,
+       6.8842,
+       6.6058
+      ],
       "citations": 20685,
       "errors": 2,
-      "started": "2026-12-29T17:53:41+00:00",
+      "started": "2026-12-31T18:45:39+00:00",
       "tokenizer": "AhocorasickTokenizer",
-      "load_1m": 4.19
+      "load": [
+       6.58,
+       14.4
+      ]
      },
      {
       "engine": "eyecite",
       "corpus": "stare-pub-v2026.10.22",
       "inputs": 1000,
-      "ms_per_kb": 2.3983,
-      "ms_mean": 25.077,
-      "ms_median": 3.6728,
-      "ms_max": 1234.0826,
-      "cold_start_s": 16.7615,
+      "ms_per_kb": 2.4257,
+      "ms_mean": 25.3629,
+      "ms_median": 3.8446,
+      "ms_max": 1186.2911,
+      "cold_start_s": 16.9012,
+      "spread": {
+       "ms_per_kb": [
+        2.3616,
+        2.5856
+       ],
+       "ms_mean": [
+        24.6931,
+        27.0347
+       ],
+       "ms_median": [
+        3.6904,
+        4.1004
+       ],
+       "ms_max": [
+        1107.6455,
+        1326.4318
+       ],
+       "cold_start_s": [
+        16.2013,
+        17.9841
+       ]
+      },
+      "rounds_ms_per_kb": [
+       2.5856,
+       2.3874,
+       2.4257,
+       2.3634,
+       2.3616,
+       2.4853,
+       2.455
+      ],
       "citations": 20617,
       "errors": 2,
-      "started": "2026-12-29T17:54:50+00:00",
+      "started": "2026-12-31T18:46:44+00:00",
       "tokenizer": "HyperscanTokenizer",
-      "load_1m": 3.96
+      "load": [
+       4.91,
+       12.34
+      ]
      }
-    ],
-    "note": "Timed for this draft on a shared machine that was running other work. These rows come out before the edition is published."
+    ]
    }
   ]
  },
