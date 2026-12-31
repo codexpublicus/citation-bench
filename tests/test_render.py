@@ -64,7 +64,9 @@ def test_links_within_the_site_resolve(site):
             if re.match(r"[a-z]+:", href):
                 continue
             path, _, anchor = href.partition("#")
-            target = here / path if path else site / name
+            # / is the site's root, which only the 404 page links from
+            base = site if path.startswith("/") else here
+            target = base / path.lstrip("/") if path else site / name
             assert target.exists(), f"{name}: {href}"
             if anchor:
                 assert f'id="{anchor}"' in target.read_text("utf-8"), f"{name}: {href}"
@@ -116,6 +118,23 @@ def test_drafts_are_left_out_unless_asked_for(tmp_path):
 
 def test_a_draft_is_never_the_latest(site):
     assert not (site / "editions" / "latest.json").exists()
+
+
+def test_the_404_page_works_at_any_address(site):
+    text = (site / "404.html").read_text("utf-8")
+    links = re.findall(r'href="([^"#]+)"', text)
+    assert "/style.css" in links and "/index.html" in links
+    assert not [u for u in links if not re.match(r"/|https://", u)]
+
+
+def test_latest_json_exists_only_with_a_published_edition(tmp_path):
+    """The deploy workflow deploys only when the build without drafts wrote latest.json."""
+    out = tmp_path / "out"
+    made = render.build(render.ROOT / "editions", out, drafts=False)
+    assert (out / "editions" / "latest.json").exists() == bool(made)
+    drafts = as_edition(tmp_path, draft=True).parent
+    assert render.build(drafts, tmp_path / "none", drafts=False) == []
+    assert not (tmp_path / "none" / "editions").exists()
 
 
 def test_an_existing_site_isnt_overwritten(tmp_path):
