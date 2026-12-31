@@ -45,7 +45,8 @@ Write one of these after each `verdict:`, and anything worth saying after `note:
   and page for a full citation; the name for a reference). For an anchor with a link, the
   linked case is the one the text means.
 - `misparsed`: a real citation, but the marked text or the link gets it wrong or drops a piece.
-- `not_citation`: not a citation to a legal authority.
+- `not_citation`: not a citation to a legal authority. An id. or supra that points at a
+  transcript, a brief, a complaint, an agreement or another record document is one of these.
 
 The find is marked `[[like this]]` in its surrounding text. Judge it as written; the volume and
 page don't need looking up. `uv run python tools/cl_check_sheet.py score` compares the result
