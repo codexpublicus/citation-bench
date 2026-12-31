@@ -45,12 +45,12 @@ import baseline
 import changes
 import fetch_stare
 import statutes
-import timings
 from diff import diff_runs, load
 from run import git_commit
 
 import corrections
 import misses
+import timings
 
 ROOT = Path(__file__).resolve().parent.parent
 EDITIONS = ROOT / "editions"
