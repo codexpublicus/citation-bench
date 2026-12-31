@@ -2,34 +2,39 @@
 
 Usage: python bench/render.py [--editions editions] [--drafts] --out _site
 
-Every edition gets five pages under editions/<version>/ (what it is, results, misses,
-corrections, changes) beside the JSON they were rendered from, and the front page lists
-the editions. A draft is left out unless --drafts is given; it's never in latest.json,
-and every page of it says it's a draft. site/ holds the CSS, fonts and icons.
+Every edition gets five pages under editions/<version>/ (the report, details, misses,
+corrections, changes) beside the JSON they were rendered from. The front page is the
+newest edition's report (bench/charts.py) and a list of the editions. A draft is left out
+unless --drafts is given; it's never in latest.json, and every page of it says it's a
+draft. site/ holds the CSS, fonts and icons.
 """
 
 import argparse
-import html
 import json
 import re
 import shutil
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from charts import MAKERS, TITLE, acknowledgement, intro, report_page, statute_kinds
+from markup import esc, link, listed, need, num
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 REPO = "https://github.com/codexpublicus/citation-bench"
 FILES = {
     "manifest.json": "what was run, with checksums",
-    "results.json": "every number on the results page",
+    "results.json": "every number in the report and its details",
     "misses.ndjson": "the misses register, one entry a line",
     "corrections.ndjson": "the corrections, one a line",
     "changes.json": "what changed since the previous edition",
 }
 PAGES = [
-    ("index", "This edition"),
-    ("results", "Results"),
-    ("misses", "Misses"),
+    ("index", "Report"),
+    ("results", "Details"),
+    ("misses", "Errors"),
     ("corrections", "Corrections"),
     ("changes", "Changes"),
 ]
@@ -91,10 +96,6 @@ NOUNS = {
 OPEN = ("open", "reported-upstream", "exception")
 
 
-def esc(value):
-    return html.escape(str(value), quote=True)
-
-
 def prose(text):
     """Escaped text, with `backticks` as code."""
     parts = re.split(r"`([^`]*)`", text)
@@ -103,22 +104,18 @@ def prose(text):
     )
 
 
-def link(url, text):
-    return f'<a href="{esc(url)}">{text}</a>'
-
-
 def issue(url):
     """`citare#150` for a GitHub issue or pull request, linked."""
     m = re.fullmatch(r"https://github\.com/[^/]+/([^/]+)/(?:issues|pull)/(\d+)", url)
     return link(url, esc(f"{m[1]}#{m[2]}" if m else url))
 
 
-def num(n):
-    return f"{n:,}"
-
-
 def pct(share):
     return "n/a" if share is None else f"{100 * share:.1f}%"
+
+
+def measured(counts, engine):
+    return num(counts[engine]) if engine in counts else "not measured"
 
 
 def ms(value):
@@ -152,15 +149,18 @@ def table(caption, head, rows, foot="", text=()):
     )
 
 
-def page(title, body, here="", edition=None, draft=False, root=""):
+def page(title, body, here="", edition=None, draft=False, root="", front=False):
     """here is the page's key; edition is the version, or None for a page outside one.
-    root is what links to the site's files start with outside an edition."""
-    up = "../../" if edition else root
+    root is what links to the site's files start with outside an edition. front is for the
+    front page, which is an edition's report at the site's root."""
+    up = "../../" if edition and not front else root
     nav = ""
     if edition:
+        base = f"editions/{edition}/" if front else ""
         items = "".join(
-            f'<li><a href="{key}.html"{" aria-current=" + chr(34) + "page" + chr(34) if key == here else ""}>'
-            f"{esc(name)}</a></li>"
+            f'<li><a href="{key}.html" aria-current="page">{esc(name)}</a></li>'
+            if key == here
+            else f'<li><a href="{base}{key}.html">{esc(name)}</a></li>'
             for key, name in PAGES
         )
         nav = f'<nav aria-label="Edition"><ul>{items}</ul></nav>\n'
@@ -170,7 +170,11 @@ def page(title, body, here="", edition=None, draft=False, root=""):
             '<p class="draft"><strong>Draft.</strong> Not a published edition. Its numbers '
             "and entries can change, and nothing here should be cited.</p>\n"
         )
-    where = f' <span class="edition">{esc(edition)}</span>' if edition else ""
+    # The report's own heading is the site's name.
+    name = ""
+    if here != "index":
+        where = f' <span class="edition">{esc(edition)}</span>' if edition else ""
+        name = f'<p class="name"><a href="{up}index.html">{TITLE}</a>{where}</p>\n'
     robots = '<meta name="robots" content="noindex">\n' if draft else ""
     footer = (SITE / "footer.html").read_text(encoding="utf-8")
     return f"""<!doctype html>
@@ -187,8 +191,7 @@ def page(title, body, here="", edition=None, draft=False, root=""):
 </head>
 <body>
 <header class="site">
-<p class="name"><a href="{up}index.html">citation-bench</a>{where}</p>
-{nav}</header>
+{name}{nav}</header>
 <main>
 {banner}{body}
 <section class="terms">
@@ -215,20 +218,11 @@ def provenance_line(counts):
     )
 
 
-# The edition's own page
-
-
-def acknowledgement():
-    return (
-        f"<p>{link('https://github.com/freelawproject/eyecite', 'eyecite')} is the reference "
-        "engine here. It is the work of "
-        f"{link('https://free.law', 'Free Law Project')}, whose reporters-db and courts-db are "
-        "the data both engines read and whose tests are the conformance set. citare was "
-        "inspired by it and follows its API.</p>"
-    )
+# What was run
 
 
 def about(manifest, results, entries, fixes):
+    """The engines, and then the sections on what was run."""
     names = engine_names(results)
     engines = []
     for e in manifest["engines"]:
@@ -240,7 +234,7 @@ def about(manifest, results, entries, fixes):
         )
     runs = [
         [
-            f"{esc(names[r['engine']] if r.get('engine') else 'Timing, both engines')}, "
+            f"{esc(names[r['engine']] if r.get('engine') else 'Timing, every engine')}, "
             + esc(r["name"]),
             link(r["url"], esc(r["source"])) if r.get("url") else esc(r["source"]),
             f"<code>{esc(r['sha256'][:12])}</code>",
@@ -256,29 +250,26 @@ def about(manifest, results, entries, fixes):
     )
     bench = manifest["citation_bench"]["commit"]
     commands = esc("\n".join(manifest["reproduce"]))
-    return f"""<h1>Edition {esc(manifest["edition"])}</h1>
-<p>Two programs that find legal citations in United States opinions, run on the same tests
-and the same opinions.</p>
+    who = f"""<p>These programs find legal citations in United States opinions, and were run on the
+same tests and the same opinions:</p>
 <ul>
 {"".join(engines)}
 </ul>
-{acknowledgement()}
-<h2>Reports</h2>
+"""
+    ran = f"""<h2 id="pages">Other pages</h2>
 <dl>
-<dt><a href="results.html">Results</a></dt>
-<dd>Conformance, accuracy on checked answers, agreement on real opinions, and speed.</dd>
-<dt><a href="misses.html">Misses</a></dt>
+<dt><a href="misses.html">Errors</a></dt>
 <dd>{num(len(entries))} patterns an engine gets wrong, each with an input that shows it.</dd>
 <dt><a href="corrections.html">Corrections</a></dt>
 <dd>{num(len(fixes))} citations that need a ruling no pattern can give.</dd>
 <dt><a href="changes.html">Changes</a></dt>
 <dd>What moved since the previous edition.</dd>
 </dl>
-<h2>Data</h2>
+<h2 id="data">Data</h2>
 <ul>
 {files}
 </ul>
-<h2>What was run</h2>
+<h2 id="run">What was run</h2>
 <p>citation-bench at commit <code>{esc(bench[:7])}</code>.
 {esc(manifest["environment"]["processes"])}</p>
 {table("Saved runs", ["Engine and input set", "Where the run is from", "sha256"], runs, text=(1, 2))}
@@ -286,11 +277,12 @@ and the same opinions.</p>
 <ul>
 {corpora}
 </ul>
-<h2>Run it again</h2>
+<h2 id="again">Run it again</h2>
 <p>From a checkout of {link(REPO, "citation-bench")}, with citare's release tag checked out
 beside it:</p>
 <pre>{commands}</pre>
 """
+    return who, ran
 
 
 # Results
@@ -300,12 +292,12 @@ def conformance_section(results, names):
     c = results["conformance"]
     rows = [
         [esc(kind), num(c["kinds"][kind]["vectors"])]
-        + [num(c["kinds"][kind]["passed"][e]) for e in names]
+        + [measured(c["kinds"][kind]["passed"], e) for e in names]
         for kind in ("find", "resolve", "annotate")
         if kind in c["kinds"]
     ]
     head = ["Request", "Vectors"] + [f"{esc(n)} passes" for n in names.values()]
-    known = c["known_failures"]["citare"]["vectors"]
+    known = need(c["known_failures"], "citare", "conformance.known_failures")["vectors"]
     listed = "\n".join(
         f"<li><code>{esc(v['id'])}</code>: {esc(', '.join(v['mismatches']))}</li>"
         for v in known
@@ -328,7 +320,7 @@ edition, with the fields that differ.</p>
 
 def accuracy_section(results, names):
     s = results["accuracy"]["statutes"]
-    kinds = list(next(iter(s["engines"].values()))["by_kind"])
+    kinds = list(statute_kinds(results))
 
     def cells(score):
         found, fields = score["found"], score["fields"]
@@ -343,6 +335,9 @@ def accuracy_section(results, names):
     ]
     tables = []
     for engine, name in names.items():
+        if engine not in s["engines"]:
+            tables.append(f"<p>{esc(name)}: not measured.</p>\n")
+            continue
         e = s["engines"][engine]
         rows = [
             [esc(kind.capitalize()), num(k["expected"]), num(k["reported"]), *cells(k)]
@@ -354,7 +349,7 @@ def accuracy_section(results, names):
     sets = [
         [esc(x["set"]), num(x["vectors"])]
         + [
-            "not scored" if x["passed"][e] is None else num(x["passed"][e])
+            "not scored" if x["passed"].get(e) is None else num(x["passed"][e])
             for e in names
         ]
         + [provenance_line(x["provenance"])]
@@ -407,6 +402,7 @@ def agreement_section(results, names):
         ),
     ]
     for c in results["agreement"]["corpora"]:
+        only = [num(need(c["only"], e, f"{c['corpus']}.only")) for e in (a, b)]
         head = [
             "Citations",
             "Found by both",
@@ -418,22 +414,18 @@ def agreement_section(results, names):
             [
                 esc(TYPES.get(kind, kind)),
                 num(n["both"]),
-                num(n["only"][a]),
-                num(n["only"][b]),
+                *(num(need(n["only"], e, f"by_type.{kind}.only")) for e in (a, b)),
                 num(n["different_fields"]),
             ]
             for kind, n in sorted(c["by_type"].items(), key=lambda kv: -kv[1]["both"])
         ]
-        rows.append(
-            ["All", num(c["both"]), num(c["only"][a]), num(c["only"][b])]
-            + [num(c["different_fields"])]
-        )
+        rows.append(["All", num(c["both"]), *only, num(c["different_fields"])])
         fields = "".join(
             f"<li><code>{esc(f)}</code>: {num(n)}</li>"
             for f, n in c["by_field"].items()
         )
         errors = " and ".join(
-            f"{num(c['errors'][e])} from {esc(names[e])}" for e in (a, b)
+            f"{measured(c['errors'], e)} from {esc(names[e])}" for e in (a, b)
         )
         out.append(
             f"<h3>{esc(c['corpus'])} ({esc(c['role'])})</h3>\n"
@@ -560,23 +552,28 @@ def speed_section(results, names):
     return "\n".join(out) + "\n"
 
 
-def results_page(results):
+def results_page(manifest, results, entries, fixes):
     names = engine_names(results)
+    who, ran = about(manifest, results, entries, fixes)
     absent = "\n".join(
         f"<dt>{esc(a['what'])}</dt>\n<dd>{esc(a['why'])}</dd>"
         for a in results["absent"]
     )
     caveats = "\n".join(f"<li>{esc(c)}</li>" for c in results["caveats"])
     return (
-        f"""<h1>Results</h1>
-<p>{esc(" and ".join(names.values()))}, on United States law only. The tables measure
+        f"""<h1>Details</h1>
+<p>{esc(listed(names.values()))}, on United States law only. The tables measure
 different things and don't add up to one score.</p>
-<ul class="contents">
+{who}<ul class="contents">
 <li><a href="#conformance">Conformance with eyecite's tests</a></li>
 <li><a href="#accuracy">Accuracy on checked answers</a></li>
 <li><a href="#disagreements">Documented disagreements</a></li>
 <li><a href="#agreement">Agreement on real opinions</a></li>
 <li><a href="#speed">Speed</a></li>
+<li><a href="#absent">Not measured</a></li>
+<li><a href="#data">Data</a></li>
+<li><a href="#run">What was run</a></li>
+<li><a href="#again">Run it again</a></li>
 </ul>
 <h2 id="caveats">Read this first</h2>
 <ul>
@@ -593,6 +590,7 @@ different things and don't add up to one score.</p>
 {absent}
 </dl>
 """
+        + ran
     )
 
 
@@ -801,7 +799,7 @@ def change_summary(changes):
 def misses_page(entries, changes, results):
     names = engine_names(results)
     out = [
-        "<h1>Misses</h1>",
+        "<h1>Errors</h1>",
         (
             "<p>Patterns an engine gets wrong in United States opinions. Every entry has a short "
             "input that shows the pattern, and what each engine named under it returned for that "
@@ -942,7 +940,7 @@ def changes_page(changes, results):
     retired = [f"{esc(r['id'])}, by citare {esc(r['version'])}" for r in c["retired"]]
     return f"""<h1>Changes</h1>
 <p>{esc(changes["to"])}: {since}.</p>
-<h2>Misses</h2>
+<h2>Errors</h2>
 <dl>
 <dt>Opened ({num(len(m["opened"]))})</dt>
 <dd>{ids(m["opened"])}</dd>
@@ -983,8 +981,8 @@ def render_edition(src, out):
     )
     entries, fixes = ndjson(src / "misses.ndjson"), ndjson(src / "corrections.ndjson")
     bodies = {
-        "index": about(manifest, results, entries, fixes),
-        "results": results_page(results),
+        "index": report_page(manifest, results, home="../../index.html"),
+        "results": results_page(manifest, results, entries, fixes),
         "misses": misses_page(entries, changes, results),
         "corrections": corrections_page(fixes),
         "changes": changes_page(changes, results),
@@ -995,19 +993,20 @@ def render_edition(src, out):
     version, draft = manifest["edition"], manifest["draft"]
     for key, name in PAGES:
         title = (
-            f"{version} · citation-bench"
+            f"{version} · {TITLE}"
             if key == "index"
-            else f"{name} · {version} · citation-bench"
+            else f"{name} · {version} · {TITLE}"
         )
         text = page(title, bodies[key], key, version, draft)
         (out / f"{key}.html").write_text(text, encoding="utf-8")
-    return manifest
+    return manifest, results
 
 
-def front(manifests):
+def front(manifests, results):
+    """The newest edition's report, whose results are given, and a list of the editions."""
     rows = []
     for m in manifests:
-        engines = " and ".join(f"{e['name']} {e['version']}" for e in m["engines"])
+        engines = listed([f"{e['name']} {e['version']}" for e in m["engines"]])
         flag = " (draft)" if m["draft"] else ""
         rows.append(
             f'<dt><a href="editions/{esc(m["edition"])}/index.html">{esc(m["edition"])}</a>{flag}</dt>'
@@ -1016,17 +1015,17 @@ def front(manifests):
     editions = (
         "<dl>\n" + "\n".join(rows) + "\n</dl>" if rows else "<p>None published yet.</p>"
     )
-    return f"""<h1>citation-bench</h1>
-<p>Tests for programs that find legal citations in the text of United States opinions. Each
-edition is a dated snapshot: what every engine scored, what it gets wrong, and what changed
-since the one before.</p>
-{acknowledgement()}
-<h2>Editions</h2>
+    if manifests:
+        base = f"editions/{manifests[0]['edition']}/"
+        report = report_page(manifests[0], results, base)
+    else:
+        makers = intro([{"name": name} for name in MAKERS])
+        report = f"<h1>{TITLE}</h1>\n{makers}\n{acknowledgement()}\n"
+    return f"""{report}<section class="editions">
+<h2 id="editions">Editions</h2>
 {editions}
-<h2>Source</h2>
-<p>The tests, the runner and the data behind each edition are at
-{link(REPO, "github.com/codexpublicus/citation-bench")}. Dispute a number or an entry with an
-issue there.</p>
+<p>Code and data are on {link(REPO, "GitHub")}. Dispute a number or entry there.</p>
+</section>
 """
 
 
@@ -1052,21 +1051,29 @@ def build(editions, out, drafts):
         dirs_exist_ok=True,
     )
     found = [d for d in editions.iterdir() if (d / "manifest.json").exists()]
-    manifests = []
+    manifests, newest = [], None
     for d in sorted(found, key=lambda d: order(d.name), reverse=True):
         if (
             json.loads((d / "manifest.json").read_text(encoding="utf-8"))["draft"]
             and not drafts
         ):
             continue
-        manifests.append(render_edition(d, out / "editions" / d.name))
+        manifest, results = render_edition(d, out / "editions" / d.name)
+        manifests.append(manifest)
+        newest = newest or results
     any_draft = any(m["draft"] for m in manifests)
-    (out / "index.html").write_text(
-        page("citation-bench", front(manifests), draft=any_draft), encoding="utf-8"
+    text = page(
+        TITLE,
+        front(manifests, newest),
+        "index",
+        manifests[0]["edition"] if manifests else None,
+        any_draft,
+        front=True,
     )
+    (out / "index.html").write_text(text, encoding="utf-8")
     # Served at whatever address was asked for, so its links start at the site's root.
     (out / "404.html").write_text(
-        page("Not found · citation-bench", not_found(), draft=any_draft, root="/"),
+        page(f"Not found · {TITLE}", not_found(), draft=any_draft, root="/"),
         encoding="utf-8",
     )
     published = [m for m in manifests if not m["draft"]]

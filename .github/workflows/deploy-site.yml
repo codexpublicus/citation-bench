@@ -15,6 +15,8 @@ on:
     paths:
       - editions/**
       - site/**
+      - bench/charts.py
+      - bench/markup.py
       - bench/render.py
       - wrangler.jsonc
       - .mise/config.toml

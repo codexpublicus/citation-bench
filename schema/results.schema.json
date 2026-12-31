@@ -94,7 +94,19 @@
               "agreement": {"type": "number"}, "both": {"type": "integer"}, "either": {"type": "integer"},
               "only": {"$ref": "#/$defs/counts"}, "different_fields": {"type": "integer"},
               "citations": {"$ref": "#/$defs/counts"}, "errors": {"$ref": "#/$defs/counts"},
-              "by_type": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["both", "only", "different_fields"], "properties": {"both": {"type": "integer"}, "only": {"$ref": "#/$defs/counts"}, "different_fields": {"type": "integer"}}}},
+              "by_type": {"type": "object", "additionalProperties": {"type": "object", "additionalProperties": false, "required": ["both", "only", "different_fields"], "properties": {
+                "both": {"type": "integer"}, "only": {"$ref": "#/$defs/counts"}, "different_fields": {"type": "integer"},
+                "found": {"$ref": "#/$defs/counts", "description": "What each engine found. Needed from three engines on; with two it is both + only."},
+                "any": {"type": "integer", "description": "What at least one engine found. Needed from three engines on."}
+              }}},
+              "pairs": {
+                "type": "array",
+                "description": "What each two engines found, all types together. Needed from three engines on.",
+                "items": {
+                  "type": "object", "additionalProperties": false, "required": ["engines", "both", "either"],
+                  "properties": {"engines": {"type": "array", "items": {"type": "string"}, "minItems": 2, "maxItems": 2}, "both": {"type": "integer"}, "either": {"type": "integer"}}
+                }
+              },
               "by_field": {"$ref": "#/$defs/counts"}
             }
           }

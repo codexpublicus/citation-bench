@@ -1,4 +1,11 @@
-/* The look of codexpublicus.org, with tables. Fonts: fonts/README.md. */
+/* The look of bench.codexpublicus.org. Fonts: fonts/README.md. */
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("fonts/source-sans-3/source-sans-3-latin-wght400-700.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+/* Only the shared footer uses this one. */
 @font-face {
   font-family: "Source Serif 4";
   src: url("fonts/source-serif-4/source-serif-4-latin-wght400-600.woff2") format("woff2");
@@ -12,31 +19,67 @@
   font-display: swap;
 }
 
+/* --e1 to --e8 are the engines' colors, given out by name in bench/charts.py. Their order is
+   fixed: neighbors were picked to stay apart for color-blind readers in both themes.
+   --s0 to --s6 shade the overlap table. */
 :root {
   color-scheme: light dark;
-  --bg: #f8f7f4;
-  --fg: #1d1b18;
-  --muted: #5d584f;
-  --rule: #d9d4ca;
-  --panel: #efece5;
-  --link: #2f6b5f;
-  --link-hover: #1f4a42;
-  --mark: #cfe6de;
-  --measure: 40rem;
-  --wide: 60rem;
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --bg: #ffffff;
+  --fg: #191919;
+  --muted: #5f6368;
+  --rule: #e3e5e8;
+  --panel: #f4f5f7;
+  --link: #1b64be;
+  --link-hover: #191919;
+  --mark: #cce3fd;
+  --both: #c3c8cf;
+  --e1: #257de0;
+  --e2: #f47230;
+  --e3: #00b894;
+  --e4: #f2a600;
+  --e5: #ee7fac;
+  --e6: #008a17;
+  --e7: #6a4ce2;
+  --e8: #ec4647;
+  --s0: #f3f4f6;
+  --s1: #e4effc;
+  --s2: #cce3fd;
+  --s3: #b6d5f8;
+  --s4: #9dc8f7;
+  --s5: #84b9f3;
+  --s6: #6aabf1;
+  --measure: 42rem;
+  --frame: 80rem;
+  --pad: 2.5rem;
+  --sans: "Source Sans 3", "Helvetica Neue", Arial, sans-serif;
   --mono: "Source Code Pro", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #161513;
-    --fg: #ece8e1;
-    --muted: #a9a398;
-    --rule: #3a3731;
-    --panel: #211f1c;
-    --link: #7fbfae;
-    --link-hover: #a6d4c7;
-    --mark: #2f4f47;
+    --bg: #191919;
+    --fg: #ececec;
+    --muted: #a8adb3;
+    --rule: #3a3c3f;
+    --panel: #242526;
+    --link: #7db4f5;
+    --link-hover: #ececec;
+    --mark: #1f4a7a;
+    --both: #5c6268;
+    --e1: #338ced;
+    --e2: #e76624;
+    --e3: #00a888;
+    --e4: #d28e05;
+    --e5: #e24d8b;
+    --e6: #0aac23;
+    --e7: #9887ef;
+    --e8: #eb6263;
+    --s0: #23272c;
+    --s1: #24303e;
+    --s2: #253a52;
+    --s3: #264567;
+    --s4: #27507c;
+    --s5: #285b91;
+    --s6: #2866a6;
   }
 }
 
@@ -45,44 +88,40 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 1.0625rem/1.6 var(--serif);
+  font: 1.0625rem/1.5 var(--sans);
   overflow-wrap: break-word;
 }
 a { color: var(--link); }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.site, main { max-width: var(--wide); margin: 0 auto; padding: 0 1rem; }
+.site, main { max-width: var(--frame); margin: 0 auto; padding: 0 var(--pad); }
 .site {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.25rem 2rem;
-  padding-top: 1.5rem;
+  padding-top: 1rem;
 }
-.name { margin: 0; font-size: 1.25rem; }
+.name { margin: 0; font-size: 1.125rem; font-weight: 700; }
 .name a { color: inherit; text-decoration: none; }
 .name a:hover { text-decoration: underline; }
-.edition { font: 0.8125rem var(--mono); color: var(--muted); }
-nav ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.edition { margin-left: 0.5rem; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+nav ul { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
 nav li { margin: 0; }
 nav a { display: inline-block; padding: 0.25rem 0; }
-nav [aria-current] { color: var(--fg); text-decoration-thickness: 2px; }
+nav [aria-current] { color: var(--fg); font-weight: 600; text-decoration: none; }
 
 main { padding-top: 2rem; }
+main:has(> .report) { padding-top: 0.75rem; }
 main > *, article > *, details > *, section > * { max-width: var(--measure); }
 main > .draft, main > .scroll, main > article, main > section, article > details, article > pre { max-width: none; }
 
-h1 { margin: 0 0 1rem; font-size: 2.25rem; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
-h2 {
-  margin: 3rem 0 0.75rem;
-  font: 400 0.875rem/1.4 var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--muted);
-}
-h3 { margin: 2rem 0 0.5rem; font-size: 1.25rem; font-weight: 600; line-height: 1.3; }
+h1 { margin: 0 0 1rem; font-size: 2rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.015em; }
+h2 { margin: 2.5rem 0 0.75rem; font-size: 1.375rem; font-weight: 700; line-height: 1.3; }
+h3 { margin: 1.75rem 0 0.5rem; font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
 h4 { margin: 0 0 0.75rem; font-size: 1.0625rem; font-weight: 600; line-height: 1.4; }
 h5 { margin: 1rem 0 0.25rem; font-size: 1rem; font-weight: 600; }
 p, ul, dl, pre { margin: 0 0 1rem; }
@@ -91,7 +130,7 @@ li { margin: 0.25rem 0; }
 dt { margin-top: 1rem; font-weight: 600; }
 dd { margin: 0.25rem 0 0; color: var(--muted); }
 
-.draft { max-width: none; margin-bottom: 2rem; padding: 0.75rem 1rem; border: 1px solid var(--link); background: var(--panel); }
+.draft { margin-bottom: 1.5rem; padding: 0.625rem 1rem; border: 1px solid var(--link); background: var(--panel); }
 .caution { padding-left: 1rem; border-left: 3px solid var(--link); }
 .note { color: var(--muted); font-size: 0.9375rem; }
 .ids { columns: 24rem auto; }
@@ -107,8 +146,8 @@ table { border-collapse: collapse; font-size: 0.9375rem; line-height: 1.4; font-
 caption { padding: 0 0 0.5rem; text-align: left; font-weight: 600; }
 th, td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--rule); text-align: right; vertical-align: top; }
 th.words, td.words { text-align: left; }
-thead th { vertical-align: bottom; font-weight: 400; color: var(--muted); min-width: 4.5rem; }
-th:first-child { padding-left: 0; text-align: left; min-width: 9rem; }
+.scroll thead th { vertical-align: bottom; font-weight: 400; color: var(--muted); min-width: 4.5rem; }
+.scroll th:first-child { padding-left: 0; text-align: left; min-width: 9rem; }
 tbody th { font-weight: 400; }
 
 article { padding: 1.25rem 0; border-top: 1px solid var(--rule); }
@@ -116,6 +155,142 @@ article { padding: 1.25rem 0; border-top: 1px solid var(--rule); }
 article h4 a, article h2 a { font: 0.8125rem var(--mono); margin-right: 0.5rem; }
 .engines { padding-left: 0; list-style: none; }
 summary { cursor: pointer; color: var(--link); padding: 0.25rem 0; }
-.terms { border-top: 1px solid var(--rule); margin-top: 3rem; }
-.terms h2 { margin-top: 1.5rem; }
-.cp-footer { --cp-footer-width: var(--wide); }
+
+.editions, .terms { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); font-size: 0.9375rem; }
+.editions h2, .terms h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+.editions dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1.5rem; }
+.editions dt, .editions dd { margin: 0; }
+.editions p, .terms p { max-width: none; color: var(--muted); }
+
+/* footer.css is shared between sites, so what this one changes is here. */
+body .cp-footer { --cp-footer-width: calc(var(--frame) - 2 * var(--pad) + 2rem); margin-top: 1.5rem; padding: 0 var(--pad); }
+body .cp-footer .cp-cut { fill: var(--bg); }
+
+/* The report: an engine list, overlap and failures beside three groups of bar charts. */
+.e1 { --c: var(--e1); }
+.e2 { --c: var(--e2); }
+.e3 { --c: var(--e3); }
+.e4 { --c: var(--e4); }
+.e5 { --c: var(--e5); }
+.e6 { --c: var(--e6); }
+.e7 { --c: var(--e7); }
+.e8 { --c: var(--e8); }
+.both { --c: var(--both); }
+
+main > .report, .report * { max-width: none; }
+.report { line-height: 1.35; }
+.report h1, .report h2, .report h3, .report p, .report ul, .report dl { margin: 0; }
+.report ul { padding: 0; list-style: none; }
+.report li { margin: 0; }
+.report h1 a { color: inherit; text-decoration: none; }
+.report h2 { font-size: 1.1875rem; line-height: 1.35; }
+.report h3 { font-size: 1rem; line-height: 1.35; }
+
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2.5rem; }
+.top dl { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
+.top div { display: flex; flex-direction: column-reverse; }
+.top dt { margin: 0; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
+.top dd { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--fg); }
+
+.report .intro { margin-top: 0.5rem; font-size: 0.9375rem; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template: "roster groups" auto "side groups" 1fr / 12.5rem minmax(0, 1fr);
+  gap: 1.75rem 2.5rem;
+  margin-top: 1.5rem;
+}
+.roster { grid-area: roster; }
+.groups { grid-area: groups; }
+.side { grid-area: side; }
+.groups, .side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.side { gap: 1.75rem; }
+
+.head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.125rem 0.75rem; }
+.head p, .unit span { font-size: 0.9375rem; color: var(--muted); }
+.unit { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.25rem; }
+.unit span { font-size: 0.875rem; }
+.group { padding-top: 0.625rem; border-top: 1px solid var(--fg); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem 1.75rem; margin-top: 0.75rem; }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.roster li, .legend li { display: flex; align-items: center; }
+.roster li::before, .legend li::before { content: ""; flex: none; border-radius: 3px; background: var(--c); }
+.roster li { gap: 0.625rem; margin-top: 0.625rem; }
+.roster li::before { width: 14px; height: 14px; }
+.roster li > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; color: inherit; text-decoration: none; }
+.roster li > a:hover { text-decoration: underline; }
+.roster li > :last-child { font-size: 0.875rem; color: var(--muted); }
+
+/* One set of columns for all of a chart's rows: name, bar, value. A long name wraps. */
+.bars { display: grid; grid-template-columns: fit-content(46%) minmax(1.5rem, 1fr) auto; column-gap: 0.5rem; font-size: 0.9375rem; line-height: 1.25rem; }
+.side .bars { margin-top: 0.375rem; }
+/* Failed has no bars, so the names get their room. */
+.side .bars .who { grid-column: 1 / 3; }
+.side .bars .none { grid-column: 3; }
+.bars li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.who { min-width: 3.75rem; overflow-wrap: anywhere; }
+.bars b { grid-column: 3; min-width: 2.75rem; text-align: right; font-weight: 600; }
+.none { grid-column: 2 / -1; text-align: right; color: var(--muted); }
+.bar { display: block; width: 100%; height: 12px; }
+.bar svg { fill: var(--c); }
+.hit { fill: none; pointer-events: all; }
+
+.split { display: block; width: 100%; height: 26px; margin: 0.625rem 0; }
+.split rect { fill: var(--c); stroke: var(--bg); stroke-width: 2px; }
+.legend { font-size: 1rem; }
+.legend li { gap: 0.5rem; margin-top: 0.375rem; }
+.legend li::before { width: 11px; height: 11px; }
+.legend .who { flex: 1; min-width: 0; }
+.legend b { font-weight: 600; }
+.legend span:last-child { width: 3rem; text-align: right; color: var(--muted); }
+
+.pairs { width: 100%; margin-top: 0.625rem; table-layout: fixed; border-collapse: separate; border-spacing: 2px; line-height: 1.35; }
+.pairs th, .pairs td { padding: 0.375rem 0; border: 0; border-radius: 3px; text-align: center; font-weight: 400; }
+.pairs thead th { font-size: 0.875rem; color: var(--muted); }
+.pairs tbody th { text-align: left; }
+.pairs thead td { width: 2.25rem; }
+.pairs th { position: relative; white-space: nowrap; }
+/* Seven or eight engines: narrower cells, with the column labels on their side. */
+.pairs.many { font-size: 0.75rem; }
+.pairs.many thead th { font-size: 0.75rem; }
+.pairs.many thead span { writing-mode: vertical-rl; }
+.pairs.many thead td { width: 1.875rem; }
+.s0 { background: var(--s0); }
+.s1 { background: var(--s1); }
+.s2 { background: var(--s2); }
+.s3 { background: var(--s3); }
+.s4 { background: var(--s4); }
+.s5 { background: var(--s5); }
+.s6 { background: var(--s6); }
+
+.small { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; margin-top: 2rem; font-size: 0.9375rem; color: var(--muted); }
+.report .small > p:first-child { flex: 1 1 40rem; }
+.more { display: flex; gap: 1.25rem; }
+
+/* Pointing at an engine in the list, or tabbing to it, fades the others' numbers. */
+.report:has(.roster .e1:hover, .roster .e1 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e1),
+.report:has(.roster .e2:hover, .roster .e2 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e2),
+.report:has(.roster .e3:hover, .roster .e3 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e3),
+.report:has(.roster .e4:hover, .roster .e4 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e4),
+.report:has(.roster .e5:hover, .roster .e5 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e5),
+.report:has(.roster .e6:hover, .roster .e6 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e6),
+.report:has(.roster .e7:hover, .roster .e7 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e7),
+.report:has(.roster .e8:hover, .roster .e8 :focus-visible) :is(.bars li, .legend li, .split rect, .pairs td):not(.e8) {
+  opacity: 0.2;
+}
+
+@media (max-width: 68rem) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.three { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 48rem) {
+  :root { --pad: 1rem; }
+  .layout { grid-template: "roster" "groups" "side" / minmax(0, 1fr); }
+  .top dl { flex: 1; justify-content: space-between; gap: 0.5rem; }
+  .top dt { font-size: 0.8125rem; }
+  .top dd { font-size: 1.125rem; }
+}
+@media (max-width: 40rem) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
