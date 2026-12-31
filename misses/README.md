@@ -6,6 +6,10 @@ citation not returned (`missed`), a non-citation returned (`spurious`), a citati
 with wrong fields or a wrong span (`misparsed`), and one grouped with the wrong authority or
 with none (`misresolved`).
 
+This is the working register. It includes entries about eyecite and CourtListener that
+haven't been reported to those projects yet; editions and the site leave those out until they
+have.
+
 An entry has a minimal input anyone can paste, the answer a correct engine gives, real
 occurrences, and one block per engine with the version tested, what it returned and a status.
 `returned` and `correct` are written by running the engine:

@@ -187,7 +187,10 @@ def page(title, body, here="", edition=None, draft=False):
 {banner}{body}
 <section class="terms">
 <h2>Terms</h2>
-<p>Terms not yet decided.</p>
+<p>The results, the misses register, the judgments and the corrections are licensed under
+<a href="https://creativecommons.org/licenses/by-nc-nd/4.0/" rel="license">CC BY-NC-ND 4.0</a>.
+Quoted opinion text and eyecite's test vectors keep
+<a href="https://github.com/codexpublicus/citation-bench#license">their own terms</a>.</p>
 </section>
 </main>
 {footer}</body>

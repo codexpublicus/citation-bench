@@ -37,12 +37,12 @@ def pages(site):
     }
 
 
-def test_every_page_marks_the_draft_and_leaves_the_terms_open(site):
+def test_every_page_marks_the_draft_and_states_the_terms(site):
     found = pages(site)
     assert len(found) >= 6
     for text in found.values():
         assert "<strong>Draft.</strong>" in text
-        assert "Terms not yet decided." in text
+        assert "https://creativecommons.org/licenses/by-nc-nd/4.0/" in text
         assert 'content="noindex"' in text
 
 

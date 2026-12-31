@@ -264,6 +264,11 @@ has the steps, and [`docs/plans/publishing.md`](docs/plans/publishing.md) the de
 The code, schemas and protocol are licensed under the [PolyForm Shield License 1.0.0](LICENSE.md).
 The vectors in `vectors/eyecite-*` keep their BSD 2-Clause license (see [NOTICE](NOTICE)).
 
+The published editions (`editions/`), the misses register (`misses/`), the corrections
+(`corrections/`) and the judgments (`data/cl-anchor-diff/`) are licensed under
+[CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/). The opinion text they
+quote keeps its own terms, below.
+
 ## Data provenance
 
 The vectors in `vectors/eyecite-*` come from eyecite's test suite, © Free Law Project,

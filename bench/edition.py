@@ -551,6 +551,15 @@ def statute_like(name):
 # build
 
 
+TERMS = {
+    "license": "CC-BY-NC-ND-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "covers": "The results, the misses register, the judgments and the corrections.",
+    "note": "Quoted opinion text and eyecite's test vectors keep their own terms, "
+    "named in citation-bench's README and NOTICE.",
+}
+
+
 def manifest(edition, draft, tag, records, res, previous):
     corpora = {
         STARE: ROOT / "corpora" / f"{STARE}.json",
@@ -561,7 +570,7 @@ def manifest(edition, draft, tag, records, res, previous):
         "edition": edition,
         "draft": draft,
         "previous": previous,
-        "terms": "not yet decided",
+        "terms": TERMS,
         "citation_bench": {
             "commit": git_commit(ROOT),
             "note": "The commit the edition was built from.",

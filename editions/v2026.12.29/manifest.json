@@ -2,7 +2,12 @@
  "edition": "v2026.12.29",
  "draft": true,
  "previous": null,
- "terms": "not yet decided",
+ "terms": {
+  "license": "CC-BY-NC-ND-4.0",
+  "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "covers": "The results, the misses register, the judgments and the corrections.",
+  "note": "Quoted opinion text and eyecite's test vectors keep their own terms, named in citation-bench's README and NOTICE."
+ },
  "citation_bench": {
   "commit": "2aa2eaf1529c131423b9826f0be7d5262b9090e2",
   "note": "The commit the edition was built from."
