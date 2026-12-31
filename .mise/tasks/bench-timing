@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+#MISE description="Time a citare release and eyecite side by side over several rounds, for an edition's speed table"
+#MISE alias="bench:timing"
+#USAGE flag "--tag <tag>" help="the citare release, such as v0.7.6"
+#USAGE flag "--citare-path <path>" default="../citare" help="a checkout of citare at that tag, with its submodules"
+#USAGE flag "--rounds <rounds>" default="7" help="how many times each configuration is timed"
+#USAGE flag "--run-url <url>" help="the workflow run that is timing; an edition that isn't a draft needs one"
+#USAGE flag "--out <file>" help="default: results/timings/citare-<tag>.json"
+# The eyecite baselines workflow runs this on the benchmark runner (bench/timings.py says
+# how a round works). Both engines' answers have to match the runs an edition scores:
+# citare's release asset and the stored eyecite run.
+set -euo pipefail
+tag="${usage_tag:?--tag is required}"
+path="$(realpath "${usage_citare_path:-../citare}")"
+if [[ "$(git -C "$path" rev-parse HEAD)" != "$(git -C "$path" rev-parse "refs/tags/$tag^{commit}")" ]]; then
+  echo "bench:timing: $path isn't at $tag" >&2
+  exit 1
+fi
+out="${usage_out:-results/timings/citare-$tag.json}"
+stored="results/timings/stored"
+name="$(uv run -q tools/fetch_stare.py name)"
+mkdir -p "$stored"
+[[ -f ".cache/corpora/$name/find.jsonl" ]] || uv run -q tools/fetch_stare.py
+CITARE_PATH="$path" mise run build:citare
+gh release download "$tag" -R codexpublicus/citare -p "citare-$name.json.gz" -D "$stored" --clobber
+gunzip -cf "$stored/citare-$name.json.gz" >"$stored/citare.json"
+uv run -q bench/baseline.py restore stare-pub "$stored/eyecite.json"
+
+uv run -q bench/timings.py run --citare target/release/citare-bench-adapter --tag "$tag" \
+  --rounds "${usage_rounds:-7}" ${usage_run_url:+--run-url "$usage_run_url"} --out "$out"
+uv run -q bench/timings.py check "$out" \
+  --stored "citare=$stored/citare.json" "eyecite-ahocorasick=$stored/eyecite.json"
