@@ -12,23 +12,37 @@ name: eyecite baselines
 # only a push to main and a dispatch, which needs write access to the repository. The
 # job's guard repeats that, so a trigger added later can't route a fork's code here.
 # CI's Stored eyecite runs job checks the keys on every PR on a GitHub-hosted runner.
+#
+# A dispatch with timing on does something else, and skips the job above: it times a
+# citare release and eyecite side by side (bench/timings.py) for an edition's speed table,
+# and uploads the summary to commit in timings/. It's in this file because the runner
+# group takes jobs from this file only, at main:
+#   gh workflow run eyecite-baseline.yml --ref main -f timing=true -f citare_tag=v0.7.6
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      timing:
+        description: Time citare and eyecite side by side, and leave the stored runs alone
+        type: boolean
+        default: false
+      citare_tag:
+        description: The citare release to time, such as v0.7.6 (timing only)
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
+# A push to main mustn't cancel a timing run, and two of those mustn't overlap.
 concurrency:
-  group: eyecite-baseline-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ inputs.timing && 'edition-timing' || format('eyecite-baseline-{0}', github.ref) }}
+  cancel-in-progress: ${{ !inputs.timing }}
 
 env:
   MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
-  # Nothing here builds citare, and the self-hosted pods start empty every time.
-  MISE_DISABLE_TOOLS: rust
   # eyecite's output depends on the string hash seed; the adapter pins it as well.
   PYTHONHASHSEED: "0"
 
@@ -37,10 +51,14 @@ jobs:
     name: Stored eyecite runs
     if: >-
       github.repository == 'codexpublicus/citation-bench'
+      && !inputs.timing
       && (github.event_name == 'workflow_dispatch'
           || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
     runs-on: homelab-public
     timeout-minutes: 150
+    env:
+      # This job doesn't build citare, and the self-hosted pods start empty every time.
+      MISE_DISABLE_TOOLS: rust
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,3 +92,62 @@ jobs:
           echo "::error title=Stale eyecite runs::$msg"
           { echo; echo "$msg"; echo; sed 's/^/    /' baselines/eyecite/MANIFEST.json; } >> "$GITHUB_STEP_SUMMARY"
           exit 1
+
+  # 20 to 30 minutes: 7 rounds of about 2 minutes, up to 90 s of waiting before each for
+  # the machine's load to drop, and the setup and build.
+  timing:
+    name: Time citare and eyecite
+    if: >-
+      github.repository == 'codexpublicus/citation-bench'
+      && github.event_name == 'workflow_dispatch'
+      && github.ref == 'refs/heads/main'
+      && inputs.timing
+    runs-on: homelab-public
+    timeout-minutes: 60
+    env:
+      TAG: ${{ inputs.citare_tag }}
+    steps:
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::citare_tag '$TAG' isn't a vX.Y.Z tag"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: codexpublicus/citare
+          ref: refs/tags/${{ inputs.citare_tag }}
+          path: .cache/citare
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Cache the stare.pub sample
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/stare
+          key: stare-pub-${{ hashFiles('corpora/stare-pub-*.json') }}
+
+      - name: Time the rounds
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: mise run bench:timing --tag "$TAG" --citare-path .cache/citare --run-url "$RUN_URL"
+
+      # A run whose answers didn't match is uploaded too, to look into. The builder
+      # refuses it.
+      - name: Summary
+        if: always()
+        run: |
+          file="results/timings/citare-$TAG.json"
+          [[ -f "$file" ]] || exit 0
+          uv run -q bench/timings.py show "$file" >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo "Commit it: \`gh run download $GITHUB_RUN_ID -n citare-$TAG-timings -D timings\`"; } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: citare-${{ inputs.citare_tag }}-timings
+          path: results/timings/citare-${{ inputs.citare_tag }}.json
+          if-no-files-found: warn

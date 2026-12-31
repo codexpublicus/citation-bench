@@ -66,6 +66,7 @@ or commercial tool can be benchmarked without sharing any code.
 | `vectors/misses/` | The register's minimal inputs that no other set has ([README](vectors/misses/README.md)) |
 | `misses/` | The misses register: patterns an engine gets wrong, each with an input that shows it ([README](misses/README.md)) |
 | `corrections/` | Citations that need a ruling no pattern can give ([README](corrections/README.md)) |
+| `timings/` | citare and eyecite timed side by side on the benchmark runner, for the editions' speed tables ([README](timings/README.md)) |
 | `editions/` | Dated snapshots of the results, the register and the corrections ([README](editions/README.md)) |
 | `site/` | The stylesheet, fonts and icons `bench/render.py` builds the editions' pages with |
 | `baselines/` | Known failures per engine: `citare.known-failures`, and `eyecite.known-differences` for the divergence and statute sets |
@@ -81,6 +82,7 @@ or commercial tool can be benchmarked without sharing any code.
 | `bench/report.py` | An engine's report: vector scores, statute metrics, corpus speed, diffs against eyecite and an earlier version |
 | `bench/statutes.py` | Statute and court-rule metrics from saved runs: precision, recall and F1 per kind of law, field accuracy, agreement between engines |
 | `bench/misses.py`, `bench/corrections.py` | Check the register and the corrections, and run their inputs through an engine |
+| `bench/timings.py` | Times both engines over several interleaved rounds, and takes the medians |
 | `bench/edition.py`, `bench/changes.py` | Assemble an edition, and the diff against the one before |
 | `bench/render.py` | Renders the editions as static pages |
 | `bench/verify_statutes.py` | Checks the statute vectors' parts against official sources and lists what needs a person ([`verification/statutes/`](verification/statutes/README.md)) |
@@ -236,7 +238,9 @@ self-hosted `homelab` runner (`runs-on: homelab-public`), the runner class citar
 times itself on, and uploads the result as the `eyecite-baseline` artifact to commit
 (`gh run download RUN_ID -n eyecite-baseline -D DIR` wants an empty or new `DIR`). It
 runs on a push to main, and on a branch when a maintainer dispatches it (`gh workflow
-run eyecite-baseline.yml --ref BRANCH`); it never runs a fork's code. A weekly workflow opens an issue when PyPI has an
+run eyecite-baseline.yml --ref BRANCH`); it never runs a fork's code. Dispatched with
+`-f timing=true`, it times both engines for an edition instead
+([`timings/README.md`](timings/README.md)). A weekly workflow opens an issue when PyPI has an
 eyecite newer than the adapter's pin.
 
 ### Engine reports
