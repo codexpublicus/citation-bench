@@ -1,6 +1,6 @@
 # Report redesign
 
-Status: waiting for approval, 2026-12-31. Size: one pull request.
+Status: approved 2026-12-31. Size: one pull request.
 
 bench.codexpublicus.org opens on a list of editions, and the results sit two clicks away in long
 tables between paragraphs. More engines are coming, and the tables are written for two.

@@ -85,6 +85,8 @@ or commercial tool can be benchmarked without sharing any code.
 | `bench/timings.py` | Times both engines over several interleaved rounds, and takes the medians |
 | `bench/edition.py`, `bench/changes.py` | Assemble an edition, and the diff against the one before |
 | `bench/render.py` | Renders the editions as static pages |
+| `bench/charts.py` | The report page: the measures in `results.json`, the engines' colors, and the bar charts |
+| `bench/markup.py` | The HTML helpers those two share |
 | `bench/verify_statutes.py` | Checks the statute vectors' parts against official sources and lists what needs a person ([`verification/statutes/`](verification/statutes/README.md)) |
 | `baselines/` | citare's known failures, and the stored eyecite runs |
 | `tests/` | Unit tests for the scorer, the diff and the corpus conversion (`mise run check`) |
