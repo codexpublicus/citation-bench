@@ -56,6 +56,11 @@ JUDGES = {
     "agent": "Judged by an AI agent on {date}; no person has checked it.",
     "owner": "Checked by the project's owner on {date}.",
 }
+COUNTED = {
+    "agent": "judged by AI agents, not by a person",
+    "owner": "judged by the project's owner",
+    "count": "counted by a script",
+}
 PROVENANCE = {
     "verified": "verified (reviewed by the maintainer)",
     "hand-checked": "hand-checked (read by hand, not yet reviewed by the maintainer)",
@@ -668,10 +673,11 @@ def entry_html(e, level="h4"):
         found = "\n".join(instance(i) for i in e["instances"])
         extra.append(f"<h5>In real opinions</h5>\n<ul>\n{found}\n</ul>")
     for p in e.get("prevalence", []):
-        judge = "an AI agent" if p["judged_by"] == "agent" else p["judged_by"]
+        judge = COUNTED[p["judged_by"]]
+        share = " (95% interval {} to {}%)".format(*p["interval"]) if "interval" in p else ""
         extra.append(
-            f"<p>How common: {num(p['count'])} of {esc(p['of'])} in {esc(p['corpus'])} "
-            f"({esc(p['method'])}; judged by {esc(judge)}).</p>"
+            f"<p>How common: {num(p['count'])} of {esc(p['of'])}{share}, {esc(judge)}. "
+            f"Corpus: {esc(p['corpus'])}. Method: {esc(p['method'])}.</p>"
         )
     links = e["links"]
     refs = [issue(u) for key in ("citare", "upstream") for u in links.get(key, [])]

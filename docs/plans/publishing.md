@@ -496,7 +496,9 @@ recommended.
 
 **Ruled 2026-12-31:** the report, the register, the judgments and the corrections are
 CC BY-NC-ND 4.0 (P9). The full register stays in this repository as a working file; the site
-and the edition files hold back what isn't reported upstream (P13).
+and the edition files hold back what isn't reported upstream (P13). A second agent's check of
+88 of the 301 CourtListener judgments, the 30 on the sheet among them, stands in for the
+owner's (P14): the counts are published and labelled as judged by AI agents.
 
 Each decision is kept as it was put, with its options and the recommendation.
 

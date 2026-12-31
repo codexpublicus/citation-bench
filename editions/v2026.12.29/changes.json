@@ -27,7 +27,8 @@
    "M-0026",
    "M-0027",
    "M-0042",
-   "M-0043"
+   "M-0043",
+   "M-0046"
   ],
   "fixed": [],
   "status_changes": [],
@@ -41,7 +42,7 @@
  "results": [],
  "tally": {
   "citare": {
-   "open": 23,
+   "open": 24,
    "divergence": 2
   },
   "eyecite": {

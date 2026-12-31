@@ -125,6 +125,7 @@ misses/find/html_inline_join/0
 misses/find/ibid_comma_page/0
 misses/find/id_before_semicolon/0
 misses/find/id_in_parentheses/0
+misses/find/id_to_record_document/0
 misses/find/line_break_inside/0
 misses/find/markup_inside_series/0
 misses/find/name_after_sentence/0
