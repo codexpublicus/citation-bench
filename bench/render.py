@@ -152,9 +152,10 @@ def table(caption, head, rows, foot="", text=()):
     )
 
 
-def page(title, body, here="", edition=None, draft=False):
-    """here is the page's key; edition is the version, or None for the front page."""
-    up = "../../" if edition else ""
+def page(title, body, here="", edition=None, draft=False, root=""):
+    """here is the page's key; edition is the version, or None for a page outside one.
+    root is what links to the site's files start with outside an edition."""
+    up = "../../" if edition else root
     nav = ""
     if edition:
         items = "".join(
@@ -978,6 +979,13 @@ issue there.</p>
 """
 
 
+def not_found():
+    return """<h1>Page not found</h1>
+<p>There's no page at this address. The <a href="/index.html">front page</a> lists the
+published editions.</p>
+"""
+
+
 def order(version):
     return [int(n) for n in version.removeprefix("v").split(".")]
 
@@ -1004,6 +1012,11 @@ def build(editions, out, drafts):
     any_draft = any(m["draft"] for m in manifests)
     (out / "index.html").write_text(
         page("citation-bench", front(manifests), draft=any_draft), encoding="utf-8"
+    )
+    # Served at whatever address was asked for, so its links start at the site's root.
+    (out / "404.html").write_text(
+        page("Not found · citation-bench", not_found(), draft=any_draft, root="/"),
+        encoding="utf-8",
     )
     published = [m for m in manifests if not m["draft"]]
     if published:
