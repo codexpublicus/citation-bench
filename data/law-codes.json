@@ -300,6 +300,20 @@
     }
    ]
   },
+  "Ill. Comp. Stat.": {
+   "jurisdiction": "Illinois",
+   "name": "Illinois Compiled Statutes",
+   "basis": "reporters-db key",
+   "reporters_db": "Ill. Comp. Stat.",
+   "aliases": [
+    {
+     "kind": "bluebook",
+     "form": "Ill. Comp. Stat.",
+     "pattern": "<chapter> Ill. Comp. Stat. <act>/<section> (<year>)",
+     "source": "memory"
+    }
+   ]
+  },
   "Ind. Const.": {
    "jurisdiction": "Indiana",
    "name": "Constitution of the State of Indiana",

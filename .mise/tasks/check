@@ -4,4 +4,6 @@ set -euo pipefail
 paths=(bench tools tests adapters/eyecite)
 uvx ruff check "${paths[@]}"
 uvx ruff format --check "${paths[@]}"
+uv run -q --with jsonschema bench/misses.py check
+uv run -q --with jsonschema bench/corrections.py check
 uv run -q --with pytest --with jsonschema pytest -q tests

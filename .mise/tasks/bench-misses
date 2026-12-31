@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#MISE description="Run the misses register's inputs through an engine, and score it on vectors/misses"
+#MISE alias="bench:misses"
+#USAGE arg "<engine>" help="eyecite or citare" {
+#USAGE   choices "eyecite" "citare"
+#USAGE }
+#USAGE flag "--write" help="record the answers in misses/register.ndjson"
+# CITARE_PATH=../citare runs a local checkout instead of the locked git commit. The register
+# records answers from a release, so --write wants the release's checkout.
+set -euo pipefail
+engine="${usage_engine:?}"
+case "$engine" in
+  eyecite)
+    adapter="uv run -q --script adapters/eyecite/adapter.py"
+    baseline=baselines/eyecite.known-differences
+    named=(--engine "eyecite@$(uv run -q bench/baseline.py version)")
+    ;;
+  citare)
+    mise run build-citare
+    adapter=target/release/citare-bench-adapter
+    baseline=baselines/citare.known-failures
+    named=()
+    ;;
+esac
+if [[ "${usage_write:-false}" == true ]]; then
+  exec uv run -q bench/misses.py run --adapter "$adapter" "${named[@]}" --write
+fi
+uv run -q bench/misses.py run --adapter "$adapter" "${named[@]}"
+uv run -q bench/run.py --adapter "$adapter" --vectors vectors/misses --known-failures "$baseline"

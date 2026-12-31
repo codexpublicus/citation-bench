@@ -199,6 +199,9 @@ def test_agreement_reporters_and_errors():
     # c is left out: the candidate answered it with an error
     assert (totals["found_by_both"], totals["found_by_either"]) == (2, 3)
     assert totals["agreement"] == pytest.approx(2 / 3)
+    assert totals["by_type"] == {
+        "full_case": {"base": 3, "candidate": 2, "both": 2, "changed": 0}
+    }
     entry = totals["by_reporter"]["F.2d"]
     assert (entry["base"], entry["candidate"], entry["lost"]) == (1, 0, 1)
     assert totals["errors_candidate"] == {"c": "panic: boom"}
@@ -206,6 +209,30 @@ def test_agreement_reporters_and_errors():
     assert "agreement: **66.7%**" in report
     assert "| F.2d | 1 | 0 | 0 | 1 | 0 | lost in `a`: 2 U.S. 2 |" in report
     assert "## Errors in candidate (1)" in report and "panic: boom" in report
+
+
+def test_by_type_counts_a_changed_citation_once_per_opinion():
+    base = run("base", item("a", {"citations": [cite(year=1999)] * 2}))
+    cand = run("cand", item("a", {"citations": [cite(year=2000)] * 2}))
+    _, totals = diff.diff_runs(base, cand)
+    assert totals["by_type"]["full_case"]["both"] == 2
+    assert totals["by_type"]["full_case"]["changed"] == totals["citations_changed"] == 1
+
+
+@pytest.mark.parametrize("fmt, left_out", [("html", True), ("plain", False)])
+def test_spans_into_html_can_be_left_out(fmt, left_out):
+    items = [
+        item("a", {"citations": [cite(span=span, year=year)]})
+        for span, year in (((0, 8), 1999), ((5, 13), 2000))
+    ]
+    for i in items:
+        i["input"]["format"] = fmt
+    base, cand = (run("r", i) for i in items)
+    _, totals = diff.diff_runs(base, cand)
+    assert totals["field_changes"] == {"span": 1, "year": 1}
+    _, totals = diff.diff_runs(base, cand, html_spans=False)
+    assert ("span" not in totals["field_changes"]) == left_out
+    assert totals["field_changes"]["year"] == 1
 
 
 def test_html_citations_located_with_context():

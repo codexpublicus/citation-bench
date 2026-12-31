@@ -1,0 +1,10 @@
+{
+  "name": "misses",
+  "description": "The minimal inputs of misses/register.ndjson entries that no other vector set holds.",
+  "documented": "misses/README.md",
+  "provenance": {
+    "status": "proposed",
+    "drafted": "from one engine's answer where it is right, else by hand from the input, by an AI agent, 2026-12-29"
+  },
+  "protocol": 2
+}

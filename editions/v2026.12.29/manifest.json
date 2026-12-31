@@ -1,0 +1,215 @@
+{
+ "edition": "v2026.12.29",
+ "draft": true,
+ "previous": null,
+ "terms": {
+  "license": "CC-BY-NC-ND-4.0",
+  "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+  "covers": "The results, the misses register, the judgments and the corrections.",
+  "note": "Quoted opinion text and eyecite's test vectors keep their own terms, named in citation-bench's README and NOTICE."
+ },
+ "citation_bench": {
+  "commit": "2aa2eaf1529c131423b9826f0be7d5262b9090e2",
+  "note": "The commit the edition was built from."
+ },
+ "engines": [
+  {
+   "name": "citare",
+   "version": "0.7.6",
+   "url": "https://github.com/codexpublicus/citare",
+   "commit": "7b27cbbbd9712ca4b721a236ae4426321719da48",
+   "role": "the engine this project maintains"
+  },
+  {
+   "name": "eyecite",
+   "version": "2.7.8",
+   "url": "https://github.com/freelawproject/eyecite",
+   "role": "the reference engine, by Free Law Project"
+  }
+ ],
+ "environment": {
+  "PYTHONHASHSEED": "0",
+  "processes": "Each adapter is one process answering one opinion at a time."
+ },
+ "corpora": {
+  "stare-pub-v2026.10.22": {
+   "manifest": "corpora/stare-pub-v2026.10.22.json",
+   "sha256": "fb1702957ad4da1c1daa752ac3565342102bacde7430759ea71e8257f43d9542"
+  },
+  "courtlistener-10pct": {
+   "manifest": "corpora/courtlistener-10pct.json",
+   "sha256": "f57e2849d15301292418534e00e25d5d6aec68f9d2261e2d4c3a169b8da659ec"
+  }
+ },
+ "schemas": {
+  "miss": "1.0.0",
+  "correction": "1.0.0",
+  "results": "1.0.0"
+ },
+ "runs": [
+  {
+   "role": "conformance",
+   "name": "eyecite-2.7.8",
+   "runner": "homelab",
+   "engine": "citare",
+   "source": "citare release asset",
+   "url": "https://github.com/codexpublicus/citare/releases/download/v0.7.6/citare-vectors.json.gz",
+   "sha256": "8b7b71494db25b66dccb3730d4e63f6de0a43477c832c30403c43615c1eca661"
+  },
+  {
+   "role": "conformance",
+   "name": "eyecite-2.7.8",
+   "runner": "homelab",
+   "engine": "eyecite",
+   "source": "stored run, baselines/eyecite/vectors.json.gz",
+   "sha256": "67a3c0b2439ff3bc2e4fbb56e86ba17adef004e13e7555dd4cd483b40737b7f1",
+   "key": "d179faf9074811be391b123b3b19af6cf02e1f9b10c37fd61105980683828b27"
+  },
+  {
+   "role": "corpus",
+   "name": "stare-pub-v2026.10.22",
+   "runner": "homelab",
+   "engine": "citare",
+   "source": "citare release asset",
+   "url": "https://github.com/codexpublicus/citare/releases/download/v0.7.6/citare-stare-pub-v2026.10.22.json.gz",
+   "sha256": "d9efd00c890d9a72102687cd51d6bead4e9fd829d4973a43665b00595511af06"
+  },
+  {
+   "role": "corpus",
+   "name": "stare-pub-v2026.10.22",
+   "runner": "homelab",
+   "engine": "eyecite",
+   "source": "stored run, baselines/eyecite/stare-pub.json.gz",
+   "sha256": "48f2c36c1c8f0761f3c734cf96cd7ad56453c7497fc63e1d7fe16f562af3ada1",
+   "key": "78f4e75fe73a93fd540eaf5a57488491e30d225b44fa35c30d9fa2aa4c2cf7a5"
+  },
+  {
+   "role": "corpus",
+   "name": "courtlistener-10pct",
+   "runner": "homelab",
+   "engine": "citare",
+   "source": "citare release asset",
+   "url": "https://github.com/codexpublicus/citare/releases/download/v0.7.6/citare-corpus-10pct.json.gz",
+   "sha256": "0261cf9fe26c376ec2ddb57273f17d7751340ad02bd2130eaf8d67792f133741"
+  },
+  {
+   "role": "corpus",
+   "name": "courtlistener-10pct",
+   "runner": "homelab",
+   "engine": "eyecite",
+   "source": "stored run, baselines/eyecite/corpus-10pct.json.gz",
+   "sha256": "2c07865b7a8a41ff9c51ebd43a05798b64ee09b674b27164522a5c3176ed8add",
+   "key": "038d35c3d0721a74845ea380f2e4bbf4ccad85e91ae20a6bf3fd0a0b31501f76"
+  },
+  {
+   "role": "set",
+   "name": "statutes",
+   "engine": "citare",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "f409a466a8271a9be071f081179195c838e8befed38e75210307597a57bb4c2a"
+  },
+  {
+   "role": "set",
+   "name": "statutes",
+   "engine": "eyecite",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "5e9ec7bf5a2d67d043196096cb064b9508f4519c6492e261c744eff5acf9e9d3"
+  },
+  {
+   "role": "set",
+   "name": "curated",
+   "engine": "citare",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "a72650bb98c0135e11362a22ad005b89c8e9a6b3278de30f968b79b5d881fcce"
+  },
+  {
+   "role": "set",
+   "name": "curated",
+   "engine": "eyecite",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "8bf11841f6702b28ca0f93a0a4ee737f7ac228ed931711e05bf4d54a6ac1cf05"
+  },
+  {
+   "role": "set",
+   "name": "cap-slugs",
+   "engine": "citare",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "8819529054539395ce09d1119fa89c7ea04a014700b2b0a7542686d762f0b417"
+  },
+  {
+   "role": "set",
+   "name": "cap-slugs",
+   "engine": "eyecite",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "f8b38650a5cb9e87ecd9fad8155bb2e7fe8029d906ecddded205c13aaebb7fa5"
+  },
+  {
+   "role": "set",
+   "name": "divergences",
+   "engine": "citare",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "d4bb0a3b2022ace5a7da2a89f3705829d382d4e63dea831f42af84edf50c6123"
+  },
+  {
+   "role": "set",
+   "name": "divergences",
+   "engine": "eyecite",
+   "source": "run for this edition; only the answers are used",
+   "sha256": "1efa4350a037fd3ac40dab0fe812684d9b4ced7da0c75f1f61f60d9374385625"
+  },
+  {
+   "role": "speed",
+   "name": "stare-pub-v2026.10.22",
+   "engine": "citare",
+   "runner": "draft machine",
+   "draft_only": true,
+   "source": "run for this draft",
+   "sha256": "039c538b94998bfbac4893d82a7c33ce3cf61bf47ee08b23a0ff278e7bb33b42"
+  },
+  {
+   "role": "speed",
+   "name": "stare-pub-v2026.10.22",
+   "engine": "eyecite",
+   "runner": "draft machine",
+   "draft_only": true,
+   "source": "run for this draft",
+   "sha256": "89b0161ed88c0cef54c86deae55189c8890f82f777f380b432d36d32a39efd0c"
+  },
+  {
+   "role": "speed",
+   "name": "stare-pub-v2026.10.22",
+   "engine": "eyecite",
+   "runner": "draft machine",
+   "draft_only": true,
+   "source": "run for this draft",
+   "sha256": "a4f3b1a401c74b5e6783e2e2a84f3afdc046de0597724859a445c947012b9efc"
+  }
+ ],
+ "runners": [
+  {
+   "runner": "homelab",
+   "draft_only": false,
+   "host": {
+    "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64"
+   }
+  },
+  {
+   "runner": "draft machine",
+   "draft_only": true,
+   "host": {
+    "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "cpu": "Intel(R) Xeon(R) Gold 6134 CPU @ 3.20GHz",
+    "cores": 16,
+    "logical_cpus": 32,
+    "memory_gb": 251.5
+   }
+  }
+ ],
+ "reproduce": [
+  "mise run corpus:fetch",
+  "CITARE_PATH=../citare CITARE_LABEL=citare-v0.7.6 mise run report:citare --size 10",
+  "mise run edition:build v2026.12.29 --tag v0.7.6 --citare-path ../citare"
+ ]
+}

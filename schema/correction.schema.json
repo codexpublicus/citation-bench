@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/codexpublicus/citation-bench/schema/correction.schema.json",
+  "title": "Correction",
+  "description": "One line of corrections/corrections.ndjson: the right citations for one stretch of one opinion, ruled by the owner, where an engine's output is wrong. See corrections/README.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "source", "span", "text", "text_sha256", "op", "expected", "engine_output", "class", "reason", "evidence", "status"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "id": {"type": "string", "pattern": "^C-[0-9]{4,}$", "description": "Sequential, never reused."},
+    "source": {
+      "type": "object",
+      "description": "The opinion, as a vector's source names it (docs/protocol.md, Vector sources).",
+      "required": ["corpus", "source", "sha256"],
+      "properties": {
+        "corpus": {"const": "stare-pub"},
+        "source": {"enum": ["cap", "cl"]},
+        "sha256": {"$ref": "#/$defs/sha256", "description": "The case's JSON when the correction was ruled."}
+      },
+      "if": {"properties": {"source": {"const": "cap"}}},
+      "then": {"required": ["slug", "volume", "page", "case", "data"]},
+      "else": {"required": ["ref"]}
+    },
+    "span": {"$ref": "#/$defs/span", "description": "[start, end) in code points over the opinion text the vectors index."},
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["before", "at", "after"],
+      "description": "The text at span, with 80 code points either side (fewer at an end of the opinion).",
+      "properties": {"before": {"type": "string", "maxLength": 80}, "at": {"type": "string", "minLength": 1}, "after": {"type": "string", "maxLength": 80}}
+    },
+    "text_sha256": {"$ref": "#/$defs/sha256", "description": "sha256 of before + at + after, UTF-8."},
+    "op": {"enum": ["add", "remove", "replace"]},
+    "expected": {"type": "array", "items": {"$ref": "citation.schema.json"}, "description": "The citations that are right for the span, with spans over the opinion text. Empty for remove."},
+    "engine_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["engine", "version", "citations"],
+      "description": "What the engine returned over the span when the correction was ruled.",
+      "properties": {"engine": {"type": "string"}, "version": {"type": "string"}, "citations": {"type": "array", "items": {"$ref": "citation.schema.json"}}}
+    },
+    "class": {"enum": ["awaiting-rule", "permanent"]},
+    "reason": {"enum": ["misprint", "ocr-damage", "garbled-source", "ambiguous-without-context", "rule-gap"]},
+    "issue": {"type": "string", "pattern": "^https://", "description": "The citare issue the correction waits on."},
+    "miss": {"type": "string", "pattern": "^M-[0-9]{4,}$"},
+    "errata": {"type": "string", "description": "The source-errata id, where the text itself is damaged."},
+    "evidence": {"type": "string", "minLength": 1, "description": "What shows the right answer: the scan, the cited case's record, the reporter."},
+    "ruled": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "date"],
+      "properties": {"by": {"const": "owner"}, "date": {"$ref": "#/$defs/date"}, "note": {"type": "string"}}
+    },
+    "status": {"enum": ["proposed", "active", "stale", "retired"]},
+    "retired": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "version", "commit", "link", "vector"],
+      "properties": {
+        "date": {"$ref": "#/$defs/date"},
+        "version": {"type": "string", "description": "The citare release that made it redundant."},
+        "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+        "link": {"type": "string", "pattern": "^https://"},
+        "vector": {"type": "string"}
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"op": {"const": "remove"}}}, "then": {"properties": {"expected": {"maxItems": 0}}}, "else": {"properties": {"expected": {"minItems": 1}}}},
+    {"if": {"properties": {"class": {"const": "awaiting-rule"}}}, "then": {"required": ["issue", "miss"]}},
+    {"if": {"properties": {"status": {"const": "proposed"}}}, "else": {"required": ["ruled"]}},
+    {"if": {"properties": {"status": {"const": "retired"}}}, "then": {"required": ["retired"]}, "else": {"not": {"required": ["retired"]}}}
+  ],
+  "$defs": {
+    "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "span": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 2, "maxItems": 2}
+  }
+}

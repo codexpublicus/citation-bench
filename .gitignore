@@ -6,3 +6,4 @@ __pycache__/
 # local secrets and overrides (verification/statutes/README.md)
 .mise/config.local.toml
 mise.local.toml
+/_site/

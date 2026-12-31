@@ -187,8 +187,13 @@ class Located:
         )
 
 
-def diff_input(base, cand):
-    """All changes for one input, as dicts with CSV_COLUMNS keys (plus text)."""
+def diff_input(base, cand, html_spans=True):
+    """All changes for one input, as dicts with CSV_COLUMNS keys (plus text).
+
+    Spans into html input index each engine's own cleaned text. html_spans=False leaves
+    them out, for comparing engines that clean differently.
+    """
+    spans = html_spans or (base.get("input") or {}).get("format") != "html"
     rows = []
     iid, kind = base["id"], base.get("kind", "find")
 
@@ -236,6 +241,8 @@ def diff_input(base, cand):
         )
     for kb, kc in pairs:
         for field, b, c in field_changes(bc[kb], cc[kc]):
+            if field in ("span", "full_span") and not spans:
+                continue
             row(
                 "changed",
                 describe_key(kb[0]),
@@ -260,12 +267,12 @@ def diff_input(base, cand):
     return rows
 
 
-def diff_runs(base, cand):
+def diff_runs(base, cand, html_spans=True):
     """Compare two loaded runs. Returns (rows, totals)."""
     bi = {i["id"]: i for i in base["inputs"]}
     ci = {i["id"]: i for i in cand["inputs"]}
     shared = [i for i in bi if i in ci]
-    rows = [r for i in shared for r in diff_input(bi[i], ci[i])]
+    rows = [r for i in shared for r in diff_input(bi[i], ci[i], html_spans)]
     counts = collections.Counter(r["change"] for r in rows)
     fields = collections.Counter(r["field"] for r in rows if r["change"] == "changed")
 
@@ -281,6 +288,7 @@ def diff_runs(base, cand):
     # Agreement counts citations on inputs both runs answered without an error.
     both = collections.Counter()
     found = {"base": collections.Counter(), "candidate": collections.Counter()}
+    types = {k: collections.Counter() for k in ("base", "candidate", "both", "changed")}
     for i in shared:
         if not (answered(bi[i]) and answered(ci[i])):
             continue
@@ -288,7 +296,14 @@ def diff_runs(base, cand):
         cc = keyed(ci[i]["response"].get("citations") or [])
         found["base"].update(reporter_of(c) for c in bc.values())
         found["candidate"].update(reporter_of(c) for c in cc.values())
-        both.update(reporter_of(bc[k]) for k, _ in pair(bc, cc)[0])
+        pairs = pair(bc, cc)[0]
+        both.update(reporter_of(bc[k]) for k, _ in pairs)
+        types["base"].update(c.get("type") for c in bc.values())
+        types["candidate"].update(c.get("type") for c in cc.values())
+        types["both"].update(k[0][0] for k, _ in pairs)
+    # Counted as citations_changed is: once per citation in an opinion.
+    changed = {(r["input"], r["citation"]) for r in rows if r["change"] == "changed"}
+    types["changed"].update(citation.split(" ", 1)[0] for _, citation in changed)
     by_reporter = {}
     for r in rows:
         if r["change"] in ("lost", "gained"):
@@ -328,9 +343,7 @@ def diff_runs(base, cand):
         "citations_candidate": n_citations(ci),
         "gained": counts["gained"],
         "lost": counts["lost"],
-        "citations_changed": len(
-            {(r["input"], r["citation"]) for r in rows if r["change"] == "changed"}
-        ),
+        "citations_changed": len(changed),
         "field_changes": dict(fields.most_common()),
         "resolution_changed": counts["resolution"],
         "text_changed": counts["text"],
@@ -344,6 +357,10 @@ def diff_runs(base, cand):
                 key=lambda kv: (-(kv[1]["lost"] + kv[1]["gained"]), kv[0]),
             )
         ),
+        "by_type": {
+            t: {k: types[k][t] for k in types}
+            for t in sorted(types["base"].keys() | types["candidate"].keys())
+        },
         "field_examples": field_examples,
         "errors_base": errored(bi),
         "errors_candidate": errored(ci),

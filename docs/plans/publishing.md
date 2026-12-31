@@ -491,9 +491,14 @@ way.
 ## 8. Decisions
 
 **Ruled 2026-12-29:** go ahead with the first edition on the recommendations below, at
-bench.codexpublicus.org (P5). P9, the terms, is still open: the owner decides it once the
-first edition's draft is ready, and nothing is published before then. P11 is decided in
-phase 3, as recommended.
+bench.codexpublicus.org (P5). P11 is decided in phase 3, as
+recommended.
+
+**Ruled 2026-12-31:** the report, the register, the judgments and the corrections are
+CC BY-NC-ND 4.0 (P9). The full register stays in this repository as a working file; the site
+and the edition files hold back what isn't reported upstream (P13). A second agent's check of
+88 of the 301 CourtListener judgments, the 30 on the sheet among them, stands in for the
+owner's (P14): the counts are published and labelled as judged by AI agents.
 
 Each decision is kept as it was put, with its options and the recommendation.
 

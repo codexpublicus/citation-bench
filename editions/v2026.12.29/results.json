@@ -1,0 +1,918 @@
+{
+ "schema_version": "1.0.0",
+ "edition": "v2026.12.29",
+ "draft": true,
+ "engines": [
+  {
+   "name": "citare",
+   "version": "0.7.6",
+   "url": "https://github.com/codexpublicus/citare",
+   "commit": "7b27cbbbd9712ca4b721a236ae4426321719da48",
+   "role": "the engine this project maintains"
+  },
+  {
+   "name": "eyecite",
+   "version": "2.7.8",
+   "url": "https://github.com/freelawproject/eyecite",
+   "role": "the reference engine, by Free Law Project"
+  }
+ ],
+ "conformance": {
+  "set": "eyecite-2.7.8",
+  "provenance": "engine-tests",
+  "kinds": {
+   "annotate": {
+    "vectors": 21,
+    "passed": {
+     "citare": 21,
+     "eyecite": 21
+    }
+   },
+   "find": {
+    "vectors": 231,
+    "passed": {
+     "citare": 220,
+     "eyecite": 231
+    }
+   },
+   "resolve": {
+    "vectors": 26,
+    "passed": {
+     "citare": 26,
+     "eyecite": 26
+    }
+   }
+  },
+  "known_failures": {
+   "citare": {
+    "vectors": [
+     {
+      "id": "cap-slugs/find/ct_cl_wv/2",
+      "mismatches": [
+       "cap_slug"
+      ]
+     },
+     {
+      "id": "divergences/resolve/id_after_parallel/0",
+      "mismatches": [
+       "resolution"
+      ]
+     },
+     {
+      "id": "divergences/resolve/id_after_parallel/1",
+      "mismatches": [
+       "resolution"
+      ]
+     },
+     {
+      "id": "divergences/resolve/id_after_parallel/2",
+      "mismatches": [
+       "resolution"
+      ]
+     },
+     {
+      "id": "divergences/resolve/id_after_parallel/3",
+      "mismatches": [
+       "resolution"
+      ]
+     },
+     {
+      "id": "divergences/resolve/reference_names/1",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_markup_plaintiff_and_antecedent_guesses/21",
+      "mismatches": [
+       "metadata.year",
+       "year"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/0",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/1",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant",
+       "metadata.plaintiff"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/2",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant",
+       "metadata.plaintiff"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/3",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant",
+       "metadata.plaintiff"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/4",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant",
+       "metadata.plaintiff"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/5",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant",
+       "metadata.plaintiff"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/6",
+      "mismatches": [
+       "full_span",
+       "metadata.antecedent_guess"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_nominative_reporter_overlaps/7",
+      "mismatches": [
+       "full_span",
+       "metadata.defendant"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_reference_extraction_from_markup/0",
+      "mismatches": [
+       "groups",
+       "metadata.extra"
+      ]
+     },
+     {
+      "id": "eyecite-2.7.8/find/test_reference_filtering/0",
+      "mismatches": [
+       "metadata.pin_cite"
+      ]
+     },
+     {
+      "id": "statutes/find/ariz_ars/1",
+      "mismatches": [
+       "metadata.pin_cite",
+       "metadata.year",
+       "year"
+      ]
+     },
+     {
+      "id": "statutes/find/conn_general_statutes_revision/1",
+      "mismatches": [
+       "metadata.parenthetical",
+       "metadata.pin_cite"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_app_p/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_app_p/1",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_crim_p/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_crim_p/1",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_evid/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/fed_r_evid/1",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/mich_ct_r/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/njac/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/nycrr/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/pa_r_civ_p/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/state_const/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/state_const/1",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/state_const/2",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/tex_r_p/0",
+      "mismatches": [
+       "citations"
+      ]
+     },
+     {
+      "id": "statutes/find/tex_r_p/1",
+      "mismatches": [
+       "citations"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "accuracy": {
+  "statutes": {
+   "set": "statutes",
+   "vectors": 93,
+   "provenance": {
+    "hand-checked": 45,
+    "verified": 48
+   },
+   "selection": "The inputs were drawn from statute citations citare finds, starting with the forms neither engine knew before citare added them. A citation citare never finds can't be in the set, so citare's recall here is higher than it would be on statutes drawn from opinions at random, and eyecite's is lower.",
+   "engines": {
+    "citare": {
+     "all": {
+      "expected": 93,
+      "reported": 78,
+      "found": {
+       "precision": 1.0,
+       "recall": 0.8387096774193549,
+       "f1": 0.9122807017543859
+      },
+      "fields": {
+       "precision": 1.0,
+       "recall": 0.8387096774193549,
+       "f1": 0.9122807017543859
+      }
+     },
+     "by_kind": {
+      "federal statute": {
+       "expected": 2,
+       "reported": 2,
+       "found": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       }
+      },
+      "state statute": {
+       "expected": 72,
+       "reported": 72,
+       "found": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       }
+      },
+      "regulation": {
+       "expected": 4,
+       "reported": 2,
+       "found": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+       }
+      },
+      "court rule": {
+       "expected": 12,
+       "reported": 2,
+       "found": {
+        "precision": 1.0,
+        "recall": 0.16666666666666666,
+        "f1": 0.2857142857142857
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 0.16666666666666666,
+        "f1": 0.2857142857142857
+       }
+      },
+      "constitution": {
+       "expected": 3,
+       "reported": 0,
+       "found": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       },
+       "fields": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       }
+      }
+     }
+    },
+    "eyecite": {
+     "all": {
+      "expected": 93,
+      "reported": 9,
+      "found": {
+       "precision": 1.0,
+       "recall": 0.0967741935483871,
+       "f1": 0.17647058823529413
+      },
+      "fields": {
+       "precision": 0.5555555555555556,
+       "recall": 0.053763440860215055,
+       "f1": 0.09803921568627452
+      }
+     },
+     "by_kind": {
+      "federal statute": {
+       "expected": 2,
+       "reported": 2,
+       "found": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+       }
+      },
+      "state statute": {
+       "expected": 72,
+       "reported": 5,
+       "found": {
+        "precision": 1.0,
+        "recall": 0.06944444444444445,
+        "f1": 0.12987012987012989
+       },
+       "fields": {
+        "precision": 0.2,
+        "recall": 0.013888888888888888,
+        "f1": 0.025974025974025972
+       }
+      },
+      "regulation": {
+       "expected": 4,
+       "reported": 2,
+       "found": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+       },
+       "fields": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6666666666666666
+       }
+      },
+      "court rule": {
+       "expected": 12,
+       "reported": 0,
+       "found": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       },
+       "fields": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       }
+      },
+      "constitution": {
+       "expected": 3,
+       "reported": 0,
+       "found": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       },
+       "fields": {
+        "precision": null,
+        "recall": 0.0,
+        "f1": null
+       }
+      }
+     }
+    }
+   }
+  },
+  "sets": [
+   {
+    "set": "curated",
+    "vectors": 8,
+    "provenance": {
+     "verified": 7,
+     "proposed": 1
+    },
+    "selection": "Written while two rulings and a set of parallel-citation fixes went into citare, on inputs where it and eyecite answered differently. eyecite isn't failed for leaving out the Caselaw Access Project's series name, which it doesn't report.",
+    "passed": {
+     "citare": 8,
+     "eyecite": 1
+    }
+   },
+   {
+    "set": "cap-slugs",
+    "vectors": 12,
+    "provenance": {
+     "verified": 12
+    },
+    "selection": "Ohio, Massachusetts and Court of Claims citations whose abbreviation fits more than one series of the Caselaw Access Project. They score which series the engine names, a field eyecite doesn't report.",
+    "passed": {
+     "citare": 11,
+     "eyecite": null
+    }
+   }
+  ]
+ },
+ "disagreements": {
+  "set": "divergences",
+  "provenance": "engine-output",
+  "vectors": {
+   "find": 51,
+   "resolve": 50
+  },
+  "entries": [
+   {
+    "title": "`§` pin cites on `Id.` and `Ibid.`",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#id-section-pin",
+    "vectors": {
+     "find": 34,
+     "resolve": 34
+    }
+   },
+   {
+    "title": "Statute section numbers with letters or Unicode hyphens",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#law-section",
+    "vectors": {
+     "find": 5
+    }
+   },
+   {
+    "title": "Parallel citation groups stay within one decision",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#parallel-groups",
+    "vectors": {
+     "find": 11,
+     "resolve": 2
+    }
+   },
+   {
+    "title": "A year between the case name and the volume",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#year-before-volume",
+    "vectors": {
+     "find": 1
+    }
+   },
+   {
+    "title": "Supra after parallel citations",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#supra-after-parallel",
+    "vectors": {
+     "resolve": 4
+    }
+   },
+   {
+    "title": "Reference citations after parallel citations",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#reference-after-parallel",
+    "vectors": {
+     "resolve": 3
+    }
+   },
+   {
+    "title": "Reference names: role words out, surnames in, shared names ambiguous",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#reference-names",
+    "vectors": {
+     "resolve": 3
+    }
+   },
+   {
+    "title": "An id. citation's pin cite in an earlier parallel printing",
+    "url": "https://github.com/codexpublicus/citare/blob/main/docs/divergences.md#id-after-parallel",
+    "vectors": {
+     "resolve": 4
+    }
+   }
+  ]
+ },
+ "agreement": {
+  "engines": [
+   "citare",
+   "eyecite"
+  ],
+  "corpora": [
+   {
+    "corpus": "stare-pub-v2026.10.22",
+    "role": "primary",
+    "opinions": 1000,
+    "agreement": 0.908831650898556,
+    "both": 20077,
+    "either": 22091,
+    "only": {
+     "citare": 1406,
+     "eyecite": 608
+    },
+    "different_fields": 1236,
+    "citations": {
+     "citare": 21483,
+     "eyecite": 20685
+    },
+    "errors": {
+     "citare": 0,
+     "eyecite": 2
+    },
+    "by_type": {
+     "full_case": {
+      "both": 13598,
+      "only": {
+       "citare": 58,
+       "eyecite": 3
+      },
+      "different_fields": 1075
+     },
+     "full_journal": {
+      "both": 15,
+      "only": {
+       "citare": 3,
+       "eyecite": 0
+      },
+      "different_fields": 0
+     },
+     "full_law": {
+      "both": 685,
+      "only": {
+       "citare": 1341,
+       "eyecite": 1
+      },
+      "different_fields": 6
+     },
+     "id": {
+      "both": 1833,
+      "only": {
+       "citare": 0,
+       "eyecite": 21
+      },
+      "different_fields": 46
+     },
+     "reference": {
+      "both": 15,
+      "only": {
+       "citare": 0,
+       "eyecite": 4
+      },
+      "different_fields": 1
+     },
+     "short_case": {
+      "both": 1780,
+      "only": {
+       "citare": 0,
+       "eyecite": 19
+      },
+      "different_fields": 108
+     },
+     "supra": {
+      "both": 767,
+      "only": {
+       "citare": 4,
+       "eyecite": 2
+      },
+      "different_fields": 0
+     },
+     "unknown": {
+      "both": 1384,
+      "only": {
+       "citare": 0,
+       "eyecite": 558
+      },
+      "different_fields": 0
+     }
+    },
+    "by_field": {
+     "full_span": 1249,
+     "metadata.plaintiff": 905,
+     "metadata.defendant": 543,
+     "metadata.year": 129,
+     "year": 128,
+     "metadata.antecedent_guess": 125,
+     "span": 100,
+     "metadata.pin_cite": 58,
+     "metadata.court": 37,
+     "metadata.parenthetical": 11,
+     "reporter_normalized": 5
+    }
+   },
+   {
+    "corpus": "courtlistener-10pct",
+    "role": "secondary",
+    "opinions": 7632,
+    "agreement": 0.9124569409686442,
+    "both": 154958,
+    "either": 169825,
+    "only": {
+     "citare": 9138,
+     "eyecite": 5729
+    },
+    "different_fields": 11519,
+    "citations": {
+     "citare": 164096,
+     "eyecite": 160687
+    },
+    "errors": {
+     "citare": 0,
+     "eyecite": 11
+    },
+    "by_type": {
+     "full_case": {
+      "both": 95394,
+      "only": {
+       "citare": 540,
+       "eyecite": 341
+      },
+      "different_fields": 9044
+     },
+     "full_journal": {
+      "both": 253,
+      "only": {
+       "citare": 24,
+       "eyecite": 0
+      },
+      "different_fields": 5
+     },
+     "full_law": {
+      "both": 7566,
+      "only": {
+       "citare": 8228,
+       "eyecite": 169
+      },
+      "different_fields": 178
+     },
+     "id": {
+      "both": 13411,
+      "only": {
+       "citare": 220,
+       "eyecite": 505
+      },
+      "different_fields": 729
+     },
+     "reference": {
+      "both": 6321,
+      "only": {
+       "citare": 40,
+       "eyecite": 388
+      },
+      "different_fields": 664
+     },
+     "short_case": {
+      "both": 14992,
+      "only": {
+       "citare": 44,
+       "eyecite": 80
+      },
+      "different_fields": 760
+     },
+     "supra": {
+      "both": 5162,
+      "only": {
+       "citare": 35,
+       "eyecite": 27
+      },
+      "different_fields": 139
+     },
+     "unknown": {
+      "both": 11859,
+      "only": {
+       "citare": 7,
+       "eyecite": 4219
+      },
+      "different_fields": 0
+     }
+    },
+    "by_field": {
+     "metadata.year": 4507,
+     "year": 4470,
+     "metadata.plaintiff": 3331,
+     "metadata.defendant": 3049,
+     "metadata.pin_cite": 3033,
+     "metadata.extra": 1680,
+     "metadata.antecedent_guess": 742,
+     "metadata.court": 319,
+     "metadata.parenthetical": 298,
+     "reporter_normalized": 172,
+     "metadata.publisher": 13,
+     "metadata.day": 8,
+     "groups": 2
+    }
+   }
+  ]
+ },
+ "speed": {
+  "runners": [
+   {
+    "runner": "homelab",
+    "draft_only": false,
+    "host": {
+     "platform": "Linux-6.8.0-147-generic-x86_64-with-glibc2.39",
+     "machine": "x86_64"
+    },
+    "rows": [
+     {
+      "engine": "citare",
+      "corpus": "stare-pub-v2026.10.22",
+      "inputs": 1000,
+      "ms_per_kb": 0.5209,
+      "ms_mean": 5.4468,
+      "ms_median": 1.4043,
+      "ms_max": 186.6577,
+      "cold_start_s": 0.0407,
+      "citations": 21483,
+      "errors": 0,
+      "started": "2026-11-18T10:17:05+00:00"
+     },
+     {
+      "engine": "eyecite",
+      "corpus": "stare-pub-v2026.10.22",
+      "inputs": 1000,
+      "ms_per_kb": 6.7361,
+      "ms_mean": 70.4326,
+      "ms_median": 11.7212,
+      "ms_max": 2275.8203,
+      "cold_start_s": 0.4415,
+      "citations": 20685,
+      "errors": 2,
+      "started": "2026-10-23T00:56:12+00:00",
+      "tokenizer": "AhocorasickTokenizer"
+     },
+     {
+      "engine": "citare",
+      "corpus": "courtlistener-10pct",
+      "inputs": 7632,
+      "ms_per_kb": 0.8495,
+      "ms_mean": 9.8903,
+      "ms_median": 5.6536,
+      "ms_max": 593.2243,
+      "cold_start_s": 0.0432,
+      "citations": 164096,
+      "errors": 0,
+      "started": "2026-11-18T10:17:13+00:00"
+     },
+     {
+      "engine": "eyecite",
+      "corpus": "courtlistener-10pct",
+      "inputs": 7632,
+      "ms_per_kb": 14.6187,
+      "ms_mean": 170.2004,
+      "ms_median": 27.4962,
+      "ms_max": 172222.7748,
+      "cold_start_s": 0.4947,
+      "citations": 160687,
+      "errors": 11,
+      "started": "2026-10-23T00:59:48+00:00",
+      "tokenizer": "AhocorasickTokenizer"
+     }
+    ],
+    "note": "These runs were saved before the bench recorded the CPU, cores and memory."
+   },
+   {
+    "runner": "draft machine",
+    "draft_only": true,
+    "host": {
+     "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+     "machine": "x86_64",
+     "cpu": "Intel(R) Xeon(R) Gold 6134 CPU @ 3.20GHz",
+     "cores": 16,
+     "logical_cpus": 32,
+     "memory_gb": 251.5
+    },
+    "rows": [
+     {
+      "engine": "citare",
+      "corpus": "stare-pub-v2026.10.22",
+      "inputs": 1000,
+      "ms_per_kb": 0.5287,
+      "ms_mean": 5.5286,
+      "ms_median": 1.3865,
+      "ms_max": 195.853,
+      "cold_start_s": 0.0404,
+      "citations": 21483,
+      "errors": 0,
+      "started": "2026-12-29T17:53:34+00:00",
+      "load_1m": 4.47
+     },
+     {
+      "engine": "eyecite",
+      "corpus": "stare-pub-v2026.10.22",
+      "inputs": 1000,
+      "ms_per_kb": 6.4541,
+      "ms_mean": 67.4842,
+      "ms_median": 10.8862,
+      "ms_max": 2313.1984,
+      "cold_start_s": 0.3715,
+      "citations": 20685,
+      "errors": 2,
+      "started": "2026-12-29T17:53:41+00:00",
+      "tokenizer": "AhocorasickTokenizer",
+      "load_1m": 4.19
+     },
+     {
+      "engine": "eyecite",
+      "corpus": "stare-pub-v2026.10.22",
+      "inputs": 1000,
+      "ms_per_kb": 2.3983,
+      "ms_mean": 25.077,
+      "ms_median": 3.6728,
+      "ms_max": 1234.0826,
+      "cold_start_s": 16.7615,
+      "citations": 20617,
+      "errors": 2,
+      "started": "2026-12-29T17:54:50+00:00",
+      "tokenizer": "HyperscanTokenizer",
+      "load_1m": 3.96
+     }
+    ],
+    "note": "Timed for this draft on a shared machine that was running other work. These rows come out before the edition is published."
+   }
+  ]
+ },
+ "absent": [
+  {
+   "what": "Precision, recall or F1 for case citations in opinions",
+   "why": "No corpus of opinions here has answers a person has checked."
+  },
+  {
+   "what": "Accuracy of short-form resolution in opinions",
+   "why": "The same: resolution is scored on test vectors only."
+  },
+  {
+   "what": "Judged samples of what each engine finds alone",
+   "why": "None has been drawn from the primary corpus and checked by the project's owner."
+  }
+ ],
+ "caveats": [
+  "Everything here is United States law: federal and state opinions, and the statutes, rules and reporters they cite. The numbers say nothing about citations to any other country's law.",
+  "The stare.pub sample is 500 cases from the Caselaw Access Project and 500 records from CourtListener, not in proportion to either collection or to the law as a whole.",
+  "The corpora keep line breaks inside opinions. Neither engine reads a citation split across one, so both find fewer citations here than in text with the breaks removed.",
+  "Spans into HTML input index each engine's own cleaned text, and aren't compared.",
+  "Each engine runs as one process that answers one opinion at a time."
+ ]
+}
