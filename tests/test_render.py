@@ -309,9 +309,21 @@ def test_every_address_stays(published):
         assert f'<h2 id="{anchor}">' in details
 
 
-@pytest.mark.skipif(NEWEST.name != "v2026.12.31", reason="one edition's numbers")
-def test_the_report_has_every_number(published):
-    for text in reports(published).values():
+@pytest.fixture(scope="module")
+def first(tmp_path_factory):
+    """The first edition's report, whatever has been published since."""
+    editions = tmp_path_factory.mktemp("first") / "editions"
+    shutil.copytree(render.ROOT / "editions" / "v2026.12.31", editions / "v2026.12.31")
+    out = editions.parent / "out"
+    render.build(editions, out, drafts=False)
+    return [
+        (out / name).read_text("utf-8")
+        for name in ("index.html", "editions/v2026.12.31/index.html")
+    ]
+
+
+def test_the_report_has_every_number(first):
+    for text in first:
         for said in (
             "20,099 of 20,149",
             "18,743 of 20,149",
@@ -335,16 +347,144 @@ def test_the_report_has_every_number(published):
             "Only citare 1,406 6.4%",
             "Only eyecite 608 2.8%",
             "22,091",
+            "All types is citare 97.2%, eyecite 93.6%.",
+            "of 1,000 opinions citare, 0 eyecite, 2",
         ):
             assert said in read, said
+
+
+def test_the_report_says_how_to_read_it(first):
+    for text in first:
+        read = visible(text)
+        for said in (
+            "Programs that find legal citations in United States court opinions.",
+            "citare is made by this project; eyecite by Free Law Project.",
+            "lower is better; how it was timed",
+            "unchecked; eyecite's default setup",
+            "in sets that favor citare (maintainer reviewed 48 of 93)",
+            "last: eyecite's own tests passed",
+            "Bare § signs are left out of the shares",
+        ):
+            assert read.count(said) == 1, said
+        assert read.count("made by this project") == 1
+
+
+def test_the_shares_are_of_eyecites_default_setup():
+    """found_note says so: the corpus run has to be the default tokenizer's."""
+    results = data("results")
+    corpus = charts.primary(results)
+    rows = results["speed"]["runners"][0]["rows"]
+    default = [r for r in rows if r.get("tokenizer") == "AhocorasickTokenizer"]
+    assert [r["citations"] for r in default] == [corpus["citations"]["eyecite"]]
+
+
+def bar_widths(text):
+    return [float(w) for w in re.findall(r'<svg width="([\d.]+)%"', text)]
+
+
+def test_bars_are_as_wide_as_their_numbers():
+    results = data("results")
+    for m in [*charts.speed(results), *charts.found(results), *charts.known(results)]:
+        drawn = [b for b in m.bars if b.value]
+        want = [max(100 * b.value / m.top, 0.5) for b in drawn]
+        assert bar_widths(charts.bars(m)) == pytest.approx(want, abs=0.006), m.title
+    half = charts.Bar("citare", "", 0.25, "25%", "")
+    assert bar_widths(charts.row(half, 1)) == [25]
+    start = charts.Measure(
+        "Start-up",
+        "s",
+        [
+            charts.Bar("citare", "", 0.0442, "0.04", ""),
+            charts.Bar("eyecite", "", 0.3926, "0.39", ""),
+            charts.Bar("eyecite", "", 16.9012, "16.9", ""),
+        ],
+        16.9012,
+    )
+    assert bar_widths(charts.bars(start)) == [0.5, 2.32, 100]
+
+
+def test_failed_has_numbers_and_no_bars(first):
+    for text in first:
+        assert "<svg" not in re.search(r'id="failed".*?</section>', text, re.DOTALL)[0]
+
+
+def test_the_split_bar_is_to_scale():
+    pair = charts.Pair("citare", "eyecite", 60, 100, {"citare": 30, "eyecite": 10})
+    text = charts.split_bar(pair)
+    rects = re.findall(r'<rect class="([^"]+)" x="([^"]+)" width="([^"]+)"', text)
+    assert rects == [
+        ("both e1 e2", "0.00%", "60.00%"),
+        ("e1", "60.00%", "30.00%"),
+        ("e2", "90.00%", "10.00%"),
+    ]
+
+
+def test_the_pair_table_puts_each_pair_in_its_cell(monkeypatch):
+    names = ["citare", "eyecite", "Engine C", "Engine D"]
+    monkeypatch.setitem(charts.COLORS, "Engine C", 3)
+    monkeypatch.setitem(charts.COLORS, "Engine D", 4)
+    pairs = [
+        charts.Pair("citare", "eyecite", 100, 100, None),
+        charts.Pair("Engine C", "citare", 50, 100, None),
+        charts.Pair("eyecite", "Engine C", 1, 1000, None),
+        charts.Pair("citare", "Engine D", 80, 100, None),
+        charts.Pair("eyecite", "Engine D", 35, 100, None),
+    ]
+    text = charts.pair_table(pairs, names)
+    rows = re.findall(r"<tr>(.*?)</tr>", text.split("<tbody>")[1], re.DOTALL)
+    cells = [re.findall(r'<td class="([^"]+)"[^>]*>([^<]+)', r) for r in rows]
+    assert cells == [
+        [("s6 e2 e1", "100")],
+        [("s3 e3 e1", "50"), ("s0 e3 e2", "&lt;1")],
+        [("s5 e4 e1", "80"), ("s2 e4 e2", "35")],
+    ]
+    assert '<td title="Engine D and Engine C: not measured">n/a</td>' in rows[2]
+    heads = r'<th scope="(\w+)" title="([^"]+)"><span aria-hidden="true">([^<]+)</span><span class="vh">([^<]+)</span></th>'
+    assert re.findall(heads, text) == [
+        ("col", "citare", "cit.", "citare"),
+        ("col", "eyecite", "eye.", "eyecite"),
+        ("col", "Engine C", "C", "Engine C"),
+        ("row", "eyecite", "eye.", "eyecite"),
+        ("row", "Engine C", "C", "Engine C"),
+        ("row", "Engine D", "D", "Engine D"),
+    ]
+
+
+def test_every_engine_can_be_highlighted():
+    css = (render.SITE / "style.css").read_text("utf-8")
+    rule = re.search(r"((?:\.report:has\([^{]+)+)\{\s*opacity: ([\d.]+);\s*\}", css)
+    assert float(rule[2]) <= 0.4
+    selectors = [line.rstrip(" ,") for line in rule[1].strip().splitlines()]
+    assert selectors == [
+        f".report:has(.roster .e{n}:hover, .roster .e{n} :focus-visible) "
+        f":is(.bars li, .legend li, .split rect, .pairs td):not(.e{n})"
+        for n in range(1, charts.SLOTS + 1)
+    ]
+
+
+def test_the_keyboard_reaches_every_engine():
+    results = data("results")
+    del results["engines"][0]["url"]
+    items = re.findall(r"<li.*?</li>", charts.roster(results), re.DOTALL)
+    assert '<span tabindex="0">citare</span>' in items[0]
+    assert re.search(r'<a href="https://[^"]+">eyecite</a>', items[1])
+
+
+def test_engines_by_one_maker_are_named_together(monkeypatch):
+    monkeypatch.setitem(charts.MAKERS, "A", "Acme")
+    monkeypatch.setitem(charts.MAKERS, "B", "Acme")
+    others = [{"name": n, "role": "made up"} for n in ("C", "D", "E")]
+    named = [{"name": n} for n in ("citare", "A", "B")]
+    assert visible(charts.intro(named + others)).endswith(
+        "citare is made by this project; A and B by Acme; C, D and E: made up."
+    )
 
 
 def test_unchecked_shares_are_never_called_accuracy(published):
     for text in reports(published).values():
         read = visible(text)
-        assert re.findall(r"[^.]*accura[^.]*\.", read, re.IGNORECASE) == [
-            " Accuracy on real opinions isn't measured yet."
-        ]
+        assert len(re.findall("accura", read, re.IGNORECASE)) == 1
+        assert "Accuracy on real opinions isn't measured yet." in read
         assert not re.search(r"recall|precision|coverage|\bscore", read, re.IGNORECASE)
         assert "unchecked" in read and "Bare § signs" in read
         # The statute sets count a citation found, not one with every field right.
@@ -404,6 +544,43 @@ def test_unmeasured_engines_have_no_bar():
     assert "not measured" in details
 
 
+def test_a_missing_part_of_the_results_is_named():
+    def fails(message, change):
+        for page in (
+            lambda r: charts.report_page(data("manifest"), r),
+            lambda r: render.results_page(data("manifest"), r, [], []),
+        ):
+            results = data("results")
+            change(results)
+            with pytest.raises(ValueError, match=message):
+                page(results)
+
+    def corpus(results):
+        return results["agreement"]["corpora"][0]
+
+    def every_type(results):
+        for n in corpus(results)["by_type"].values():
+            del n["only"]["eyecite"]
+
+    fails("only in results.json has nothing for eyecite", every_type)
+    fails(
+        r"stare-pub-.*\.only in results.json has nothing for citare",
+        lambda r: corpus(r)["only"].pop("citare"),
+    )
+    fails(
+        "accuracy.statutes.engines in results.json has no engines",
+        lambda r: r["accuracy"]["statutes"]["engines"].clear(),
+    )
+    results = data("results")
+    corpus(results)["role"] = "secondary"
+    with pytest.raises(ValueError, match="no primary corpus"):
+        charts.report_page(data("manifest"), results)
+    results = data("results")
+    results["conformance"]["known_failures"].clear()
+    with pytest.raises(ValueError, match="known_failures.*nothing for citare"):
+        render.results_page(data("manifest"), results, [], [])
+
+
 def test_the_front_page_works_with_nothing_published(tmp_path):
     drafts = as_edition(tmp_path, draft=True).parent
     render.build(drafts, tmp_path / "out", drafts=False)
@@ -452,6 +629,9 @@ def test_six_engines(six):
             assert color == f"e{charts.COLORS[name]}"
     assert re.search(r'<li class="e1"><span class="who">citare', text)
     assert re.search(r'<li class="e2"><span class="who">eyecite', text)
+    read = visible(text)
+    assert "All types is citare 97.2%, eyecite 93.6%, Engine C 70.0%, " in read
+    assert "Engine C, Engine D, Engine E and Engine F: made up." in read
     pairs = re.search(r'<table class="pairs">.*?</table>', text, re.DOTALL)[0]
     assert len(re.findall(r'<td class="s\d', pairs)) == 15
 
@@ -464,7 +644,9 @@ def test_short_names_stay_apart():
         "Engine D": "D",
     }
     assert charts.short_names(["lexparse", "lexcite", "lex"]) == {
-        "lexparse": "lexp.",
-        "lexcite": "lexc.",
+        "lexparse": "le1",
+        "lexcite": "le2",
         "lex": "lex",
     }
+    alike = [f"legal-citation-{w}" for w in ("parser", "parsing", "finder", "tool")]
+    assert list(charts.short_names(alike).values()) == ["pa1", "pa2", "fin.", "too."]

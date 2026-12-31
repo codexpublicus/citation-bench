@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from charts import TITLE, acknowledgement, report_page
-from markup import esc, link, num
+from charts import MAKERS, TITLE, acknowledgement, intro, report_page, statute_kinds
+from markup import esc, link, listed, need, num
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -211,11 +211,6 @@ def engine_names(results):
     return {e["name"]: f"{e['name']} {e['version']}" for e in results["engines"]}
 
 
-def listed(names):
-    *most, last = names
-    return f"{', '.join(most)} and {last}" if most else last
-
-
 def provenance_line(counts):
     return "; ".join(
         f"{num(n)} {esc(PROVENANCE[p])}"
@@ -302,7 +297,7 @@ def conformance_section(results, names):
         if kind in c["kinds"]
     ]
     head = ["Request", "Vectors"] + [f"{esc(n)} passes" for n in names.values()]
-    known = c["known_failures"]["citare"]["vectors"]
+    known = need(c["known_failures"], "citare", "conformance.known_failures")["vectors"]
     listed = "\n".join(
         f"<li><code>{esc(v['id'])}</code>: {esc(', '.join(v['mismatches']))}</li>"
         for v in known
@@ -325,7 +320,7 @@ edition, with the fields that differ.</p>
 
 def accuracy_section(results, names):
     s = results["accuracy"]["statutes"]
-    kinds = list(next(iter(s["engines"].values()))["by_kind"])
+    kinds = list(statute_kinds(results))
 
     def cells(score):
         found, fields = score["found"], score["fields"]
@@ -407,6 +402,7 @@ def agreement_section(results, names):
         ),
     ]
     for c in results["agreement"]["corpora"]:
+        only = [num(need(c["only"], e, f"{c['corpus']}.only")) for e in (a, b)]
         head = [
             "Citations",
             "Found by both",
@@ -418,16 +414,12 @@ def agreement_section(results, names):
             [
                 esc(TYPES.get(kind, kind)),
                 num(n["both"]),
-                num(n["only"][a]),
-                num(n["only"][b]),
+                *(num(need(n["only"], e, f"by_type.{kind}.only")) for e in (a, b)),
                 num(n["different_fields"]),
             ]
             for kind, n in sorted(c["by_type"].items(), key=lambda kv: -kv[1]["both"])
         ]
-        rows.append(
-            ["All", num(c["both"]), num(c["only"][a]), num(c["only"][b])]
-            + [num(c["different_fields"])]
-        )
+        rows.append(["All", num(c["both"]), *only, num(c["different_fields"])])
         fields = "".join(
             f"<li><code>{esc(f)}</code>: {num(n)}</li>"
             for f, n in c["by_field"].items()
@@ -948,7 +940,7 @@ def changes_page(changes, results):
     retired = [f"{esc(r['id'])}, by citare {esc(r['version'])}" for r in c["retired"]]
     return f"""<h1>Changes</h1>
 <p>{esc(changes["to"])}: {since}.</p>
-<h2>Misses</h2>
+<h2>Errors</h2>
 <dl>
 <dt>Opened ({num(len(m["opened"]))})</dt>
 <dd>{ids(m["opened"])}</dd>
@@ -1027,13 +1019,12 @@ def front(manifests, results):
         base = f"editions/{manifests[0]['edition']}/"
         report = report_page(manifests[0], results, base)
     else:
-        report = f"<h1>{TITLE}</h1>\n{acknowledgement()}\n"
+        makers = intro([{"name": name} for name in MAKERS])
+        report = f"<h1>{TITLE}</h1>\n{makers}\n{acknowledgement()}\n"
     return f"""{report}<section class="editions">
 <h2 id="editions">Editions</h2>
 {editions}
-<p>The tests, the runner and the data behind each edition are at
-{link(REPO, "github.com/codexpublicus/citation-bench")}. Dispute a number or an entry with an
-issue there.</p>
+<p>Code and data are on {link(REPO, "GitHub")}. Dispute a number or entry there.</p>
 </section>
 """
 

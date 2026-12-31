@@ -9,9 +9,10 @@ each engine and any engine found of each type (`found`, `any`) and what each pai
 (`pairs`); with two engines they follow from the counts that are there.
 """
 
+import re
 from typing import NamedTuple
 
-from markup import esc, link, num
+from markup import esc, link, listed, need, num
 
 # Each engine's color, by name, so that a new engine never recolors the others. The colors
 # themselves are --e1 to --e8 in site/style.css.
@@ -115,7 +116,17 @@ def engines(results):
 
 
 def primary(results):
-    return next(c for c in results["agreement"]["corpora"] if c["role"] == "primary")
+    for corpus in results["agreement"]["corpora"]:
+        if corpus["role"] == "primary":
+            return corpus
+    raise ValueError("agreement.corpora in results.json has no primary corpus")
+
+
+def statute_kinds(results):
+    """The kinds of law in the statute set, each with one engine's scores."""
+    for scores in results["accuracy"]["statutes"]["engines"].values():
+        return scores["by_kind"]
+    raise ValueError("accuracy.statutes.engines in results.json has no engines")
 
 
 def total(counts):
@@ -134,13 +145,21 @@ def type_counts(results, kind):
             f"by_type.{kind} in results.json needs `found` and `any` with "
             f"{len(names)} engines: what each one found, and what at least one did"
         )
-    found = {e: n["both"] + n["only"][e] if e in n["only"] else None for e in names}
-    return found, n["both"] + sum(n["only"].values())
+    # Without one engine's count there's no telling what any engine found.
+    only = {e: need(n["only"], e, f"by_type.{kind}.only") for e in names}
+    return {e: n["both"] + only[e] for e in names}, n["both"] + sum(only.values())
 
 
 def citations(results):
     """Every citation at least one engine found in the primary corpus."""
     return sum(type_counts(results, k)[1] for k in primary(results)["by_type"])
+
+
+def all_types(results, counts):
+    """The counts of several types added up."""
+    counts = list(counts)
+    each = {e: total(c[e] for c, _ in counts) for e in engines(results)}
+    return each, sum(n for _, n in counts)
 
 
 def found(results):
@@ -150,11 +169,7 @@ def found(results):
         for k in primary(results)["by_type"]
         if k != UNPLACED
     }
-    everything = (
-        {e: total(c[e] for c, _ in counts.values()) for e in names},
-        sum(n for _, n in counts.values()),
-    )
-    rows = [("All types", everything)]
+    rows = [("All types", all_types(results, counts.values()))]
     rows += sorted(counts.items(), key=lambda row: -row[1][1])
     return [
         ranked(title, num(n), [share_bar(e, c[e], n) for e in names], 1)
@@ -165,7 +180,7 @@ def found(results):
 def known(results):
     names = engines(results)
     scores = results["accuracy"]["statutes"]["engines"]
-    kinds = next(iter(scores.values()))["by_kind"]
+    kinds = statute_kinds(results)
     alone = {"state statute": "State statute", "court rule": "Court rule"}
     groups = {title: [kind] for kind, title in alone.items() if kind in kinds}
     groups["Other law"] = [k for k in kinds if k not in alone]
@@ -245,8 +260,7 @@ def failed(results):
             if n is None
             else Bar(e, "", n, num(n), f"{num(n)} of {opinions} opinions")
         )
-    # One or two failures shouldn't fill the chart.
-    top = max(3, *(b.value or 0 for b in bars))
+    top = max(b.value or 0 for b in bars)
     return ranked("Failed", f"of {opinions} opinions", bars, top, lowest_first=True)
 
 
@@ -255,7 +269,7 @@ def overlap(results):
     names, c = engines(results), primary(results)
     if len(names) == 2:
         a, b = names
-        only = {e: c["only"].get(e, 0) for e in names}
+        only = {e: need(c["only"], e, f"{c['corpus']}.only") for e in names}
         return [Pair(a, b, c["both"], c["either"], only)]
     if len(names) > 2 and "pairs" not in c:
         raise ValueError(
@@ -271,13 +285,8 @@ def overlap(results):
 
 TITLE = "Citation engine benchmark"
 MAKERS = {"citare": "this project", "eyecite": "Free Law Project"}
-# The statute sets count a citation as found where it is, whatever its fields.
-KNOWN_NOTE = (
-    "first three: share found, in sets that favor citare; last: share of eyecite's own "
-    "tests passed"
-)
-# The narrowest bar drawn, in percent, so that a small number isn't mistaken for none.
-SLIVER = 2
+# The narrowest bar drawn, in percent, so that a small number still shows.
+SLIVER = 0.5
 
 
 def hidden(text):
@@ -285,7 +294,7 @@ def hidden(text):
     return f'<span class="vh">{text}</span>'
 
 
-def row(bar, top, unit=""):
+def row(bar, top, unit="", drawn=True):
     """An engine's bar as a list item, read out as `citare, 0.55 ms`."""
     who = esc(f"{bar.engine} ({bar.setup})" if bar.setup else bar.engine)
     start = (
@@ -293,6 +302,9 @@ def row(bar, top, unit=""):
     )
     if bar.value is None:
         return f'{start}<span class="none">{esc(bar.text)}</span></li>'
+    value = f"<b>{esc(bar.text)}{hidden(' ' + unit) if unit else ''}</b></li>"
+    if not drawn:
+        return start + value
     fill = ""
     if bar.value:
         width = max(100 * bar.value / top, SLIVER)
@@ -303,13 +315,12 @@ def row(bar, top, unit=""):
         )
     return (
         f'{start}<svg class="bar" aria-hidden="true"><title>{esc(bar.detail)}</title>'
-        f'<rect class="hit" width="100%" height="100%"/>{fill}</svg> '
-        f"<b>{esc(bar.text)}{hidden(' ' + unit) if unit else ''}</b></li>"
+        f'<rect class="hit" width="100%" height="100%"/>{fill}</svg> {value}'
     )
 
 
-def bars(measure, unit=""):
-    rows = "\n".join(row(b, measure.top, unit) for b in measure.bars)
+def bars(measure, unit="", drawn=True):
+    rows = "\n".join(row(b, measure.top, unit, drawn) for b in measure.bars)
     return f'<ul class="bars" role="list">\n{rows}\n</ul>'
 
 
@@ -332,21 +343,21 @@ def group(anchor, title, note, measures, timed=False):
 
 
 def short_names(names):
-    """Labels for the overlap table: without the words several names share, then as few
-    letters, from three up, as tell them apart."""
-    words = [w for n in names for w in set(n.split())]
-    own = {n: " ".join(w for w in n.split() if words.count(w) == 1) or n for n in names}
-
-    def cut(name, size):
-        return name if len(name) <= size + 1 else name[:size] + "."
-
-    out = {}
-    for n in names:
-        size = 3
-        while any(cut(own[n], size) == cut(own[o], size) for o in names if o != n):
-            size += 1
-        out[n] = cut(own[n], size)
-    return out
+    """Labels of four characters at most for the overlap table: the first letters of each
+    name, without the words several names share. Names that start alike get two letters and
+    their place in the list of engines."""
+    split = {n: re.split(r"[\s_-]+", n) for n in names}
+    words = [w for parts in split.values() for w in set(parts)]
+    own = {
+        n: " ".join(w for w in parts if words.count(w) == 1) or n
+        for n, parts in split.items()
+    }
+    short = {n: s if len(s) <= 3 else f"{s[:3]}." for n, s in own.items()}
+    taken = list(short.values())
+    return {
+        n: s if taken.count(s) == 1 else f"{own[n][:2]}{i}"
+        for i, (n, s) in enumerate(short.items(), 1)
+    }
 
 
 def split_bar(pair):
@@ -385,13 +396,14 @@ def pair_table(pairs, names):
     def label(engine, scope):
         name = esc(engine)
         return (
-            f'<th scope="{scope}"><abbr title="{name}">{esc(short[engine])}</abbr></th>'
+            f'<th scope="{scope}" title="{name}"><span aria-hidden="true">'
+            f"{esc(short[engine])}</span>{hidden(name)}</th>"
         )
 
     def cell(a, b):
         p = found.get(frozenset((a, b)))
         if p is None or not p.either:
-            return "<td>n/a</td>"
+            return f'<td title="{esc(f"{a} and {b}: not measured")}">n/a</td>'
         shade = round(6 * p.both / p.either)
         text = share(p.both, p.either).removesuffix("%")
         detail = esc(f"{a} and {b}: {num(p.both)} of {num(p.either)}")
@@ -443,25 +455,65 @@ def roster(results):
     )
 
 
-def makers(results):
-    """Who makes each engine; one that isn't in MAKERS is described by its role."""
-    said = []
-    for e in results["engines"]:
+def intro(engines):
+    """What the engines are and who makes them. One that isn't in MAKERS is described by
+    its role, and engines with the same maker or role are named together."""
+    made, other = {}, {}
+    for e in engines:
         if maker := MAKERS.get(e["name"]):
-            made = "by" if said else "is made by"
-            said.append(f"{esc(e['name'])} {made} {esc(maker)}")
+            made.setdefault(maker, []).append(esc(e["name"]))
         elif e.get("role"):
-            said.append(f"{esc(e['name'])}: {esc(e['role'])}")
-    return "; ".join(said) + "." if said else ""
+            other.setdefault(e["role"], []).append(esc(e["name"]))
+    said = []
+    for maker, names in made.items():
+        verb = "" if said else " are made" if len(names) > 1 else " is made"
+        said.append(f"{listed(names)}{verb} by {esc(maker)}")
+    said += [f"{listed(names)}: {esc(role)}" for role, names in other.items()]
+    makers = f" {'; '.join(said)}." if said else ""
+    return (
+        '<p class="intro">Programs that find legal citations in United States court '
+        f"opinions.{makers}</p>"
+    )
 
 
 def acknowledgement():
     return (
         f"<p>{link('https://github.com/freelawproject/eyecite', 'eyecite')} is the reference "
-        "engine here. It is the work of "
-        f"{link('https://free.law', 'Free Law Project')}, whose reporters-db and courts-db are "
-        "the data both engines read and whose tests are the conformance set. citare was "
-        "inspired by it and follows its API.</p>"
+        "engine: its tests are the conformance set. citare was inspired by it, follows its "
+        f"API and reads its {link('https://free.law', 'Free Law Project')} data "
+        "(reporters-db, courts-db).</p>"
+    )
+
+
+def found_note(results):
+    note = "share of what any engine found, unchecked"
+    if "eyecite" in engines(results):
+        note += "; eyecite's default setup"
+    return note
+
+
+def known_note(results):
+    """The statute sets count a citation as found where it is, whatever its fields."""
+    s = results["accuracy"]["statutes"]
+    return (
+        "first three: share found, in sets that favor citare "
+        f"(maintainer reviewed {num(s['provenance'].get('verified', 0))} of "
+        f"{num(s['vectors'])}); last: eyecite's own tests passed"
+    )
+
+
+def unplaced_note(results):
+    """What leaving out bare section signs does to the shares."""
+    kinds = primary(results)["by_type"]
+    if UNPLACED not in kinds:
+        return ""
+    each, n = all_types(results, (type_counts(results, k) for k in kinds))
+    shares = ", ".join(
+        f"{esc(e)} {'not measured' if part is None else share(part, n, places=1)}"
+        for e, part in each.items()
+    )
+    return (
+        f" Bare § signs are left out of the shares; with them, All types is {shares}."
     )
 
 
@@ -495,24 +547,24 @@ def report_page(manifest, results, base="", home=None):
 <h1>{link(home, TITLE) if home else TITLE}</h1>
 <dl>{head}</dl>
 </div>
+{intro(results["engines"])}
 <div class="layout">
 {roster(results)}
 <div class="groups">
 {timed}
-{group("found", "Found in opinions", "share of what any engine found; unchecked", found(results))}
-{group("known", "Known answers", KNOWN_NOTE, known(results))}
+{group("found", "Found in opinions", found_note(results), found(results))}
+{group("known", "Known answers", known_note(results), known(results))}
 </div>
 <div class="side">
 {overlap_section(results)}
 <section aria-labelledby="failed">
 {heading("failed", "Failed", esc(lost.unit))}
-{bars(lost)}
+{bars(lost, drawn=False)}
 </section>
 </div>
 </div>
 <div class="small">
-<p>{makers(results)} Accuracy on real opinions isn't measured yet. Bare § signs count only
-in the citation total and Overlap.</p>
+<p>Accuracy on real opinions isn't measured yet.{unplaced_note(results)}</p>
 <p class="more">{link(details, "Details")} {link(f"{base}misses.html", "Errors")}</p>
 {acknowledgement()}
 </div>
