@@ -15,8 +15,16 @@
 """citation-bench adapter for eyecite: JSONL requests on stdin, JSONL responses on stdout.
 
 Speaks protocol version 2 (docs/protocol.md): request kinds find, resolve and annotate.
+
+--tokenizer picks which of eyecite's two tokenizers runs: ahocorasick, its default and
+the one the vectors and the stored runs use, or hyperscan, which needs the hyperscan
+package on top of the dependencies above (`mise run corpus:run eyecite --tokenizer
+hyperscan` adds it; bench/baseline.py pins the version). The hyperscan database is
+compiled at startup with no cache directory, so its cold start includes the compile.
 """
 
+import argparse
+import importlib.metadata
 import json
 import logging
 import os
@@ -37,10 +45,11 @@ sys.path.insert(0, str(Path(__file__).parent))
 
 from eyecite import annotate_citations, get_citations, resolve_citations
 from eyecite.models import Document
-from eyecite.tokenizers import AhocorasickTokenizer
+from eyecite.tokenizers import AhocorasickTokenizer, HyperscanTokenizer
 from serialize import citation, resolution
 
-TOKENIZER = AhocorasickTokenizer()
+TOKENIZERS = {"ahocorasick": AhocorasickTokenizer, "hyperscan": HyperscanTokenizer}
+PROBE = "citation-bench/probe"
 # Resolve vectors trip eyecite's "Unknown overlap case" warning on every run.
 logging.getLogger("eyecite").setLevel(logging.ERROR)
 
@@ -50,27 +59,27 @@ def text_kwargs(inp):
     return {key: inp["text"], "clean_steps": list(inp.get("clean_steps", []))}
 
 
-def find(req):
+def find(req, tokenizer):
     return get_citations(
-        tokenizer=TOKENIZER,
+        tokenizer=tokenizer,
         remove_ambiguous=req.get("options", {}).get("remove_ambiguous", False),
         **text_kwargs(req["input"]),
     )
 
 
-def handle(req):
+def handle(req, tokenizer):
     kind = req.get("kind", "find")
     if kind == "find":
-        return {"citations": [citation(c) for c in find(req)]}
+        return {"citations": [citation(c) for c in find(req, tokenizer)]}
     if kind == "resolve":
-        cites = find(req)
+        cites = find(req, tokenizer)
         return {
             "citations": [citation(c) for c in cites],
             "resolution": resolution(cites, resolve_citations(cites)),
         }
     if kind == "annotate":
         opts = req["options"]["annotate"]
-        cites = find(req)
+        cites = find(req, tokenizer)
         markers = [
             (
                 c.span(),
@@ -91,14 +100,31 @@ def handle(req):
     raise ValueError(f"unsupported kind {kind!r}")
 
 
+def engine(tokenizer):
+    """What this adapter runs, for the probe's reply."""
+    about = {
+        "name": "eyecite",
+        "version": importlib.metadata.version("eyecite"),
+        "tokenizer": type(tokenizer).__name__,
+    }
+    if isinstance(tokenizer, HyperscanTokenizer):
+        about["hyperscan"] = importlib.metadata.version("hyperscan")
+    return about
+
+
 def main():
-    get_citations("1 U.S. 1", tokenizer=TOKENIZER)  # warm up before the timed requests
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--tokenizer", choices=sorted(TOKENIZERS), default="ahocorasick")
+    tokenizer = TOKENIZERS[ap.parse_args().tokenizer]()
+    get_citations("1 U.S. 1", tokenizer=tokenizer)  # warm up before the timed requests
     for line in sys.stdin:
         req = json.loads(line)
         try:
-            res = {"id": req["id"], **handle(req)}
+            res = {"id": req["id"], **handle(req, tokenizer)}
         except Exception as e:  # noqa: BLE001 - report and keep serving
             res = {"id": req["id"], "error": f"{type(e).__name__}: {e}"}
+        if req["id"] == PROBE:
+            res["engine"] = engine(tokenizer)
         sys.stdout.write(json.dumps(res, ensure_ascii=False) + "\n")
         sys.stdout.flush()
 

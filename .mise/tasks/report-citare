@@ -31,6 +31,8 @@ if [[ ! -f results/vectors/citare.json ]]; then
   mise run bench:citare --save results/vectors/citare.json ${CITARE_LABEL:+--label "$CITARE_LABEL"} || true
 fi
 mise run corpus:run citare --corpus stare-pub
+# eyecite's Hyperscan tokenizer, timed here, on the machine citare was just timed on.
+mise run corpus:run eyecite --corpus stare-pub --tokenizer hyperscan
 mise run corpus:run citare --corpus eyecite-sample --size "$size"
 # Statute and court-rule metrics: both engines over vectors/statutes and
 # vectors/statutes-proposed. The sets are small, so eyecite runs live.
@@ -41,6 +43,7 @@ args=(
   --corpus "results/$stare/citare.json" --corpus-base "$runs/eyecite-$stare.json"
   --comparison "results/$tier/citare.json" --comparison-base "$runs/eyecite-$tier.json"
   --known-failures baselines/citare.known-failures --out "$out"
+  --timed "results/$stare/eyecite-hyperscan.json"
   --statute-runs results/statutes/eyecite-statutes.json results/statutes/eyecite-statutes-proposed.json
   results/statutes/citare-statutes.json results/statutes/citare-statutes-proposed.json
 )

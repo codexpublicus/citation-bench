@@ -10,6 +10,9 @@
 #USAGE flag "--size <size>" default="1" help="eyecite-sample only, 1 or 10: the one-percent or ten-percent file" {
 #USAGE   choices "1" "10"
 #USAGE }
+#USAGE flag "--tokenizer <tokenizer>" default="ahocorasick" help="eyecite only: ahocorasick, its default, or hyperscan, saved as eyecite-hyperscan.json" {
+#USAGE   choices "ahocorasick" "hyperscan"
+#USAGE }
 #USAGE flag "--timeout <seconds>" default="900" help="restart the adapter if one opinion takes longer"
 # CITARE_PATH=../citare runs a local checkout instead of the locked git commit, and
 # CITARE_LABEL names the run (default: the commit).
@@ -29,10 +32,16 @@ case "${usage_corpus:-stare-pub}" in
     [[ -f "$corpus/find.jsonl" ]] || uv run -q tools/fetch_corpus.py --size "$size"
     ;;
 esac
+save="$engine"
 case "$engine" in
   eyecite)
-    adapter="uv run -q --script adapters/eyecite/adapter.py"
+    tokenizer="${usage_tokenizer:-ahocorasick}"
+    adapter="$(uv run -q bench/baseline.py command "$tokenizer")"
     label="eyecite-$(uv run -q bench/baseline.py version)"
+    if [[ "$tokenizer" != ahocorasick ]]; then
+      label+="-$tokenizer"
+      save+="-$tokenizer"
+    fi
     ;;
   citare)
     mise run build-citare
@@ -48,4 +57,4 @@ case "$engine" in
 esac
 uv run -q bench/run.py --adapter "$adapter" --vectors "$corpus" \
   --timeout "${usage_timeout:-900}" --label "$label" \
-  --save "$results/${engine}.json"
+  --save "$results/$save.json"

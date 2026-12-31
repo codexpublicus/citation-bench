@@ -2,6 +2,7 @@
 
 import json
 
+import pytest
 import report
 
 
@@ -242,3 +243,42 @@ def test_comparison_sample_is_a_labelled_secondary(tmp_path):
         "vs-eyecite-sample.csv",
         "vs-previous-sample.csv",
     }
+
+
+def test_each_timed_configuration_has_its_own_row(tmp_path):
+    one = [item("o", {"citations": [cite("1")]})]
+    host = {"cpu": "Example CPU", "cores": 8, "memory_gb": 64.0}
+    paths = [
+        run(tmp_path / "v.json", "c", []),
+        run(tmp_path / "v0.json", "e", []),
+        run(tmp_path / "c.json", "citare-x", one, host=host),
+        run(tmp_path / "c0.json", "eyecite-9", one, engine={"tokenizer": "Aho"}),
+        run(
+            tmp_path / "h.json",
+            "eyecite-9-hyperscan",
+            one,
+            engine={"tokenizer": "Hyper"},
+            ms_per_kb=1.5,
+        ),
+    ]
+    out = tmp_path / "out"
+    args = [
+        *("--vectors", str(paths[0]), "--vectors-base", str(paths[1])),
+        *("--corpus", str(paths[2]), "--corpus-base", str(paths[3])),
+        *("--out", str(out), "--timed", str(paths[4])),
+    ]
+    report.main(args)
+    md = (out / "bench-report.md").read_text()
+    assert "| `citare-x` |  | 2.00 |  |  |  |  | Example CPU, 8 cores, 64.0 GB |" in md
+    assert "| `eyecite-9` | Aho | 2.00 |  |  |  |  | not recorded |" in md
+    assert "| `eyecite-9-hyperscan` | Hyper | 1.50 |" in md
+    speed = json.loads((out / "summary.json").read_text())["speed"]
+    assert [s["label"] for s in speed] == [
+        "citare-x",
+        "eyecite-9",
+        "eyecite-9-hyperscan",
+    ]
+
+    other = run(tmp_path / "o.json", "x", [item("elsewhere", {"citations": []})])
+    with pytest.raises(SystemExit):
+        report.main([*args[:-1], str(other)])
