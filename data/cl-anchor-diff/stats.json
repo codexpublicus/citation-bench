@@ -49,8 +49,8 @@
  "citare_only": {
   "judged": 201,
   "judgments": {
-   "correct": 193,
-   "not_citation": 8
+   "correct": 186,
+   "not_citation": 15
   },
   "forms": {
    "full_case": {
@@ -223,34 +223,36 @@
    "id": {
     "judged": 15,
     "judgments": {
-     "correct": 15
+     "not_citation": 7,
+     "correct": 8
     },
     "population": 4675,
     "share_correct": [
-     1.0,
-     0.7961,
-     1.0,
-     15
+     0.5333,
+     0.2949,
+     0.7575,
+     14.0
     ],
     "estimated_correct": [
-     4675,
-     3722,
-     4675
+     2493,
+     1378,
+     3541
     ],
     "share_real": [
-     1.0,
-     0.7961,
-     1.0,
-     15
+     0.5333,
+     0.2949,
+     0.7575,
+     14.0
     ],
     "estimated_real": [
-     4675,
-     3722,
-     4675
+     2493,
+     1378,
+     3541
     ],
     "by_stratum": {
      "id|": {
-      "correct": 15
+      "not_citation": 7,
+      "correct": 8
      }
     }
    },
@@ -347,9 +349,9 @@
  "cl_only": {
   "judged": 100,
   "judgments": {
-   "misparsed": 8,
-   "not_citation": 8,
-   "correct": 84
+   "misparsed": 19,
+   "not_citation": 12,
+   "correct": 69
   },
   "forms": {
    "full_case": {
@@ -399,36 +401,38 @@
    "id": {
     "judged": 30,
     "judgments": {
-     "misparsed": 2,
-     "correct": 28
+     "misparsed": 13,
+     "correct": 13,
+     "not_citation": 4
     },
     "population": 43,
     "share_correct": [
-     0.9333,
-     0.7868,
-     0.9815,
+     0.4333,
+     0.2738,
+     0.608,
      30
     ],
     "estimated_correct": [
-     40,
-     34,
-     42
+     19,
+     12,
+     26
     ],
     "share_real": [
-     1.0,
-     0.8865,
-     1.0,
+     0.8667,
+     0.7032,
+     0.9469,
      30
     ],
     "estimated_real": [
-     43,
-     38,
-     43
+     37,
+     30,
+     41
     ],
     "by_stratum": {
      "id|": {
-      "misparsed": 2,
-      "correct": 28
+      "misparsed": 13,
+      "correct": 13,
+      "not_citation": 4
      }
     }
    },
