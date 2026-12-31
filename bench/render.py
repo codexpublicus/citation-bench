@@ -461,8 +461,8 @@ def timing_method(r):
         dropped = "It did before every round."
     else:
         dropped = (
-            f"Before {above} of the {rounds} rounds it didn't. They were timed anyway, and "
-            "count like the others."
+            f"Before {above} of the {rounds} rounds it didn't; each of those was timed anyway "
+            "and counts like the others."
         )
     cpus = f", on {h['logical_cpus']} logical CPUs" if h.get("logical_cpus") else ""
     load = (

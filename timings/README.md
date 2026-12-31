@@ -31,7 +31,7 @@ no stored run to compare with.
 ## Making one
 
 The job is part of the [eyecite baselines](../.github/workflows/eyecite-baseline.yml)
-workflow and runs only on a dispatch from `main`, for about 25 minutes:
+workflow and runs only on a dispatch from `main`, for 20 to 30 minutes, depending on the load:
 
 ```bash
 gh workflow run eyecite-baseline.yml --ref main -f timing=true -f citare_tag=v0.7.6
