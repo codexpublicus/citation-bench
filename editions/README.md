@@ -26,6 +26,10 @@ day). [docs/plans/publishing.md](../docs/plans/publishing.md) has the design.
    are the stored runs in `baselines/eyecite/`. Both are timed on the same class of runner.
    The other vector sets are run while building, and only their answers are used.
 3. Read the pages: `mise run site:build`, then open `_site/index.html`.
+4. Merging it to `main` publishes it: the
+   [Deploy site](../.github/workflows/deploy-site.yml) workflow builds the site without
+   drafts and deploys it to <https://bench.codexpublicus.org>. While every edition is a
+   draft it deploys nothing.
 
 The build prints what it left out. An entry, or the part of one, that says eyecite or
 CourtListener gets something wrong stays out until an issue filed with that project is linked

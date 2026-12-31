@@ -1,0 +1,13 @@
+// bench.codexpublicus.org: an assets-only Worker. There is no `main`, so every request is
+// served from _site/ (`mise run site:build`) or gets _site/404.html with a 404.
+// site/_headers sets the CSP and the other response headers.
+// The Custom Domain creates and owns the host's DNS record and certificate.
+// .github/workflows/deploy-site.yml deploys it.
+{
+  "name": "bench-codexpublicus-org",
+  "compatibility_date": "2026-09-26",
+  "assets": { "directory": "./_site", "not_found_handling": "404-page" },
+  "routes": [{ "pattern": "bench.codexpublicus.org", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

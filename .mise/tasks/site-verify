@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+#MISE description="Check that a deployed site serves its front page and newest edition"
+#MISE alias="site:verify"
+#USAGE arg "<url>" help="the site, e.g. https://bench.codexpublicus.org"
+#USAGE arg "<edition>" help="the edition it should list first, e.g. v2027.01.15"
+# TRIES (default 40) and DELAY (default 15 seconds) set how long to wait: a new host's DNS
+# record and certificate take a few minutes.
+set -euo pipefail
+url=${1%/} edition=$2
+tries=${TRIES:-40} delay=${DELAY:-15}
+body=$(mktemp)
+trap 'rm "$body"' EXIT
+
+# The page has to answer 200 (after redirects) and contain the text.
+serves() {
+  local code
+  code=$(curl -sSL --max-time 20 -o "$body" -w '%{http_code}' "$1") || return 1
+  echo "$1: $code"
+  [[ "$code" == 200 ]] && grep -qF -- "$2" "$body"
+}
+
+for ((i = 1; i <= tries; i++)); do
+  if serves "$url/" "editions/$edition/" && serves "$url/editions/$edition/" "$edition"; then
+    echo "$url serves $edition"
+    exit 0
+  fi
+  if ((i < tries)); then sleep "$delay"; fi
+done
+echo "::error::$url doesn't serve its front page and $edition after $tries tries"
+exit 1
