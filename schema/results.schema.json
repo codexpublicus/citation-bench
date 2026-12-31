@@ -113,6 +113,20 @@
               "draft_only": {"type": "boolean"},
               "note": {"type": "string"},
               "host": {"type": "object"},
+              "method": {
+                "type": "object", "additionalProperties": false,
+                "description": "How the rows were timed, when they are medians over several rounds. Without it, each row is one run.",
+                "required": ["rounds", "load_threshold", "wait_limit_s", "rounds_above_threshold"],
+                "properties": {
+                  "rounds": {"type": "integer"},
+                  "load_threshold": {"type": "number", "description": "Each round waits for the one-minute load average to fall below this."},
+                  "wait_limit_s": {"type": "number", "description": "How long a round waits before it is timed anyway."},
+                  "rounds_above_threshold": {"type": "integer", "description": "Rounds timed without the load having dropped. They count like the others."},
+                  "load": {"$ref": "#/$defs/range"},
+                  "run_url": {"type": "string"},
+                  "file": {"type": "string", "description": "Every round's numbers."}
+                }
+              },
               "rows": {
                 "type": "array",
                 "items": {
@@ -121,7 +135,10 @@
                   "properties": {
                     "engine": {"type": "string"}, "tokenizer": {"type": "string"}, "corpus": {"type": "string"}, "inputs": {"type": "integer"},
                     "ms_per_kb": {"type": "number"}, "ms_mean": {"type": "number"}, "ms_median": {"type": "number"}, "ms_max": {"type": "number"},
-                    "cold_start_s": {"type": ["number", "null"]}, "citations": {"type": "integer"}, "errors": {"type": "integer"}, "started": {"type": "string"}, "load_1m": {"type": "number"}
+                    "cold_start_s": {"type": ["number", "null"]}, "citations": {"type": "integer"}, "errors": {"type": "integer"}, "started": {"type": "string"}, "load_1m": {"type": "number"},
+                    "load": {"$ref": "#/$defs/range"},
+                    "spread": {"type": "object", "additionalProperties": {"$ref": "#/$defs/range"}, "description": "The lowest and highest round, for each of the row's medians."},
+                    "rounds_ms_per_kb": {"type": "array", "items": {"type": "number"}}
                   }
                 }
               }
@@ -134,6 +151,7 @@
     "caveats": {"type": "array", "items": {"type": "string"}}
   },
   "$defs": {
+    "range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
     "counts": {"type": "object", "additionalProperties": {"type": "integer"}},
     "provenance": {"type": "object", "additionalProperties": {"type": "integer"}, "description": "Vectors by the provenance status of their answers (docs/protocol.md, Vector provenance)."},
     "share": {"type": ["number", "null"], "minimum": 0, "maximum": 1},

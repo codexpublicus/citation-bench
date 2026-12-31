@@ -86,8 +86,10 @@ I'd publish six tables per edition, each headed by what kind of number it is.
    engine finds alone, and a pooled recall: each engine's share of the real citations any
    engine found. Pooled recall is bounded by what the pool found, and the table says so.
    Every row names its judge (P4).
-6. **Speed.** ms/KB, ms per opinion, median, slowest opinion and cold start, per corpus, for
-   both engines on the same runner.
+6. **Speed.** ms/KB, ms per opinion, median, slowest opinion and cold start on the stare.pub
+   sample, for both engines on the same runner. Each is the median of several interleaved
+   rounds, printed with the lowest and highest round and the machine's load
+   ([`timings/README.md`](../../timings/README.md)).
 
 There is no case-citation F1 in the first edition and no corpus-level resolution accuracy.
 The page says both are absent and why. They arrive when the corrections file and the judged

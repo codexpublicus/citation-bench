@@ -95,6 +95,54 @@ def test_draft_timings_say_so():
     assert "(draft only)" in text and '<p class="caution">Shared.</p>' in text
 
 
+def timing_block(above):
+    row = {
+        "engine": "eyecite",
+        "tokenizer": "HyperscanTokenizer",
+        "corpus": "stare-pub-v1",
+        "ms_per_kb": 2.4,
+        "ms_mean": 25.0,
+        "ms_median": 3.6,
+        "ms_max": 1234.0,
+        "cold_start_s": 16.7,
+        "spread": {"ms_per_kb": [2.31, 2.95], "cold_start_s": [16.0, 18.0]},
+        "citations": 1,
+        "errors": 0,
+        "started": "2027-01-01T00:00:00+00:00",
+    }
+    method = {
+        "rounds": 7,
+        "load_threshold": 8.0,
+        "wait_limit_s": 90.0,
+        "rounds_above_threshold": above,
+        "load": [4.21, 14.02],
+        "run_url": "https://github.com/codexpublicus/citation-bench/actions/runs/1",
+    }
+    host = {"cpu": "Example", "cores": 16, "logical_cpus": 32}
+    block = {"runner": "homelab", "draft_only": False, "host": host}
+    return {"runners": [{**block, "method": method, "rows": [row]}]}
+
+
+def test_timing_rounds_state_their_method_and_spread():
+    names = {"eyecite": "eyecite 2.7.8"}
+    text = " ".join(render.speed_section({"speed": timing_block(2)}, names).split())
+    for said in (
+        "one process answering one opinion at a time",
+        "median of 7 rounds",
+        "The machine is shared",
+        "up to 90 seconds",
+        "below 8, on 32 logical CPUs",
+        "Before 2 of the 7 rounds it didn't",
+        "between 4.2 and 14.0",
+        "actions/runs/1",
+        "2.31 to 2.95",
+        "16.00 to 18.00",
+    ):
+        assert said in text, said
+    text = render.speed_section({"speed": timing_block(0)}, names)
+    assert "It did before every round." in text
+
+
 def test_every_entry_says_who_judged_it(site):
     text = (site / "editions" / NEWEST.name / "misses.html").read_text("utf-8")
     entries = re.findall(r"<article.*?</article>", text, re.DOTALL)

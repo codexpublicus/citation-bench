@@ -240,7 +240,8 @@ def about(manifest, results, entries, fixes):
         )
     runs = [
         [
-            f"{esc(names[r['engine']])}, {esc(r['name'])}",
+            f"{esc(names[r['engine']] if r.get('engine') else 'Timing, both engines')}, "
+            + esc(r["name"]),
             link(r["url"], esc(r["source"])) if r.get("url") else esc(r["source"]),
             f"<code>{esc(r['sha256'][:12])}</code>",
         ]
@@ -452,6 +453,52 @@ def agreement_section(results, names):
     return "\n".join(out) + "\n"
 
 
+def timing_method(r):
+    """How a block of timing rounds was made, in a paragraph or two."""
+    m, h = r["method"], r["host"]
+    above, rounds = m["rounds_above_threshold"], m["rounds"]
+    if above == 0:
+        dropped = "It did before every round."
+    else:
+        dropped = (
+            f"Before {above} of the {rounds} rounds it didn't. They were timed anyway, and "
+            "count like the others."
+        )
+    cpus = f", on {h['logical_cpus']} logical CPUs" if h.get("logical_cpus") else ""
+    load = (
+        " At the start and end of the runs it was between {:.1f} and {:.1f}.".format(
+            *m["load"]
+        )
+        if m.get("load")
+        else ""
+    )
+    links = [
+        link(m[k], text)
+        for k, text in (
+            ("run_url", "the workflow run"),
+            ("file", "every round's numbers"),
+        )
+        if m.get(k)
+    ]
+    more = f" See {' and '.join(links)}." if links else ""
+    return (
+        f"<p>Each time is the median of {rounds} rounds, with the lowest and highest round "
+        "under it. A round runs each row's engine over the whole corpus once, one engine at a "
+        "time, and each round starts with a different one than the round before.</p>\n"
+        '<p class="caution">The machine is shared and was running other work. Before each round '
+        f"the job waited up to {m['wait_limit_s']:g} seconds for the one-minute load average "
+        f"to fall below {m['load_threshold']:g}{cpus}. {dropped}{load}{more}</p>\n"
+    )
+
+
+def with_spread(row, key, show):
+    """A time, and under it the lowest and highest round when there were several."""
+    if key not in row.get("spread", {}):
+        return show(row[key])
+    low, high = row["spread"][key]
+    return f'{show(row[key])}<br><span class="entry">{show(low)} to {show(high)}</span>'
+
+
 def speed_section(results, names):
     out = [
         '<h2 id="speed">Speed</h2>',
@@ -481,19 +528,21 @@ def speed_section(results, names):
                 [
                     who,
                     esc(row["corpus"]),
-                    ms(row["ms_per_kb"]),
-                    ms(row["ms_mean"]),
-                    ms(row["ms_median"]),
-                    ms(row["ms_max"]),
-                    seconds(row["cold_start_s"]),
+                    with_spread(row, "ms_per_kb", ms),
+                    with_spread(row, "ms_mean", ms),
+                    with_spread(row, "ms_median", ms),
+                    with_spread(row, "ms_max", ms),
+                    with_spread(row, "cold_start_s", seconds),
                     num(row["citations"]),
                     num(row["errors"]),
                     f'<span class="entry">{esc(row["started"][:10])}</span>',
                 ]
             )
-        head = ["Engine", "Corpus", "Per KB", "Mean per opinion", "Median", "Slowest"]
+        head = ["Engine", "Corpus", "Per KB", "Mean per opinion"]
+        head += ["Median opinion", "Slowest opinion"]
         head += ["Cold start (s)", "Citations", "Errors", "Run on"]
         flag = " (draft only)" if r["draft_only"] else ""
+        method = timing_method(r) if r.get("method") else ""
         note = f'<p class="caution">{esc(r["note"])}</p>\n' if r.get("note") else ""
         extra = ""
         if any(x.get("tokenizer") == "HyperscanTokenizer" for x in r["rows"]):
@@ -503,9 +552,11 @@ def speed_section(results, names):
                 "ones. The two don't return the same citations on every opinion."
             )
         out.append(
-            f"<h3>{esc(r['runner'].capitalize())}{flag}</h3>\n<p>{esc(about_host)}.</p>\n{note}"
+            f"<h3>{esc(r['runner'].capitalize())}{flag}</h3>\n<p>{esc(about_host)}.</p>\n{method}{note}"
             + table(f"Speed, {r['runner']}", head, rows, extra, text=(1,))
         )
+    if not results["speed"]["runners"]:
+        out.append("<p>This draft has no timings.</p>")
     return "\n".join(out) + "\n"
 
 

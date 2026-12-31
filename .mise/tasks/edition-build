@@ -5,19 +5,28 @@
 #USAGE flag "--tag <tag>" help="the citare release, such as v0.7.6"
 #USAGE flag "--citare-path <path>" default="../citare" help="a checkout of citare at that tag, with its submodules"
 #USAGE flag "--previous <dir>" help="the last published edition, editions/vYYYY.MM.DD"
+#USAGE flag "--timing <file>" help="the timing rounds, default timings/citare-<tag>.json; only a draft can go without"
 #USAGE flag "--speed <runs>" help="draft only: saved runs timed on this machine, space separated"
 #USAGE flag "--draft" help="mark it as a draft"
 set -euo pipefail
 tag="${usage_tag:?--tag is required}"
 path="$(realpath "${usage_citare_path:-../citare}")"
 runs="results/edition-${usage_version:?}"
+timing="${usage_timing:-timings/citare-$tag.json}"
+if [[ ! -f "$timing" ]]; then
+  if [[ -n "${usage_timing:-}" || "${usage_draft:-false}" != true ]]; then
+    echo "edition:build: no $timing; editions/README.md says how to make it" >&2
+    exit 1
+  fi
+  timing=""
+fi
 [[ -f .cache/corpora/courtlistener-10pct/find.jsonl ]] || uv run -q tools/fetch_corpus.py --size 10
 [[ -f ".cache/corpora/$(uv run -q tools/fetch_stare.py name)/find.jsonl" ]] || uv run -q tools/fetch_stare.py
 CITARE_PATH="$path" mise run build:citare
 export PYTHONHASHSEED=0
 read -ra speed <<<"${usage_speed:-}"
 uv run -q bench/edition.py gather --tag "$tag" --citare target/release/citare-bench-adapter \
-  ${speed[@]+--speed "${speed[@]}"} --out "$runs"
+  ${timing:+--timing "$timing"} ${speed[@]+--speed "${speed[@]}"} --out "$runs"
 args=(build "$usage_version" --runs "$runs")
 [[ "${usage_draft:-false}" == true ]] && args+=(--draft)
 [[ -n "${usage_previous:-}" ]] && args+=(--previous "$usage_previous")

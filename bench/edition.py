@@ -1,7 +1,8 @@
 """Assemble an edition: editions/<version>/ from saved runs, the register and the corrections.
 
 Usage:
-  uv run bench/edition.py gather --tag v0.7.6 --citare BIN [--speed RUN.json ...] --out DIR
+  uv run bench/edition.py gather --tag v0.7.6 --citare BIN [--timing FILE]
+                                 [--speed RUN.json ...] --out DIR
   uv run --with jsonschema bench/edition.py build v2026.12.29 --runs DIR [--draft]
                                                   [--previous editions/vYYYY.MM.DD]
 
@@ -17,8 +18,12 @@ where each came from:
 - eyecite's runs over the same: the stored runs in baselines/eyecite/
 - both engines over the other vector sets, run now. BIN is the citare adapter built from
   the tag, and has to report the commit the release's runs do.
+- the timings (--timing), a file bench/timings.py made on the benchmark runner, committed
+  in timings/. The speed table comes from it alone: the runs above were each timed once, on
+  a busy machine, and only their answers are used.
 - any --speed runs, saved by bench/run.py on this machine. They're marked draft_only, and
-  only a draft edition takes them.
+  only a draft edition takes them. So is a --timing file that isn't committed, or doesn't
+  name the workflow run that made it.
 
 build scores the runs and writes the edition. It drops what the register can't publish yet
 (bench/misses.py, publishable) and says what it dropped.
@@ -40,6 +45,7 @@ import baseline
 import changes
 import fetch_stare
 import statutes
+import timings
 from diff import diff_runs, load
 from run import git_commit
 
@@ -66,6 +72,7 @@ URLS = {
     "citare": "https://github.com/codexpublicus/citare",
     "eyecite": "https://github.com/freelawproject/eyecite",
 }
+REPO = "https://github.com/codexpublicus/citation-bench"
 SELECTION = {
     "statutes": (
         "The inputs were drawn from statute citations citare finds, starting with the forms "
@@ -120,6 +127,7 @@ CAVEATS = [
 REPRODUCE = [
     "mise run corpus:fetch",
     "CITARE_PATH=../citare CITARE_LABEL=citare-{tag} mise run report:citare --size 10",
+    "mise run bench:timing --tag {tag} --citare-path ../citare",
     "mise run edition:build {edition} --tag {tag} --citare-path ../citare",
 ]
 
@@ -149,6 +157,29 @@ def run_set(adapter, name, label, out):
     )
     if done.returncode not in (0, 1) or not out.exists():
         raise SystemExit(f"{label} over {name} failed:\n{done.stderr}")
+
+
+def timing_record(path, tag, out):
+    data = timings.load(path)
+    if data["citare_tag"] != tag:
+        raise SystemExit(f"{path} timed citare {data['citare_tag']}, not {tag}")
+    (out / "timings.json").write_bytes(path.read_bytes())
+    record = {
+        "role": "timing",
+        "name": data["corpus"]["name"],
+        "file": "timings.json",
+        "source": "timing rounds",
+        "runner": data["runner"],
+        "sha256": sha256(path),
+    }
+    if data["run_url"]:
+        record["url"] = data["run_url"]
+    if why := timings.unpublishable(path, data):
+        print(f"these timings are for a draft only: {why}", file=sys.stderr)
+        record["draft_only"] = True
+    else:
+        record["path"] = path.resolve().relative_to(ROOT).as_posix()
+    return record
 
 
 def gather(args):
@@ -234,6 +265,8 @@ def gather(args):
                 "sha256": sha256(path),
             }
         )
+    if args.timing:
+        runs.append(timing_record(args.timing, args.tag, out))
     write_json(out / "runs.json", {"tag": args.tag, "runs": runs})
     print(f"{len(runs)} runs in {out}")
     return 0
@@ -437,11 +470,52 @@ def host_of(runs):
     return host
 
 
-def speed(timed, draft):
-    """timed: (run record, saved run) pairs. One block per runner."""
-    if not draft and any(r.get("draft_only") for r, _ in timed):
-        raise SystemExit("only a draft edition can have timings from another machine")
-    blocks = []
+def timing_block(record, data, engines, stored):
+    """The timing rounds as a block of the speed table, refused if they aren't of this
+    edition's engines, corpus and answers. stored is {engine: its run on the corpus}."""
+    corpus = ROOT / "corpora" / f"{STARE}.json"
+    if (data["corpus"]["name"], data["corpus"]["sha256"]) != (STARE, sha256(corpus)):
+        raise SystemExit(f"the timings aren't on {STARE} as this commit pins it")
+    builds = {e["name"]: (e["version"], e.get("commit")) for e in engines}
+    for config, said in data["engines"].items():
+        build = (said["version"], said.get("commit"))
+        if build != builds[said["name"]]:
+            raise SystemExit(
+                f"the timings are of {config} {build}, not {builds[said['name']]}"
+            )
+    answers = {config: stored[config.split("-")[0]] for config in timings.STORED}
+    if bad := timings.problems(data, answers):
+        raise SystemExit("the timings can't be used:\n" + "\n".join(bad))
+    block = {
+        "runner": record["runner"],
+        "draft_only": record.get("draft_only", False),
+        "host": host_of([{"meta": data}]),
+        "method": timings.method(data),
+        "rows": timings.rows(data),
+    }
+    if record.get("url"):
+        block["method"]["run_url"] = record["url"]
+    if record.get("path"):
+        block["method"]["file"] = f"{REPO}/blob/{git_commit(ROOT)}/{record['path']}"
+    return block
+
+
+def speed(timed, draft, rounds=None):
+    """timed: (run record, saved run) pairs, one block per runner. rounds: the block
+    timing_block made, which an edition that isn't a draft has to have."""
+    blocks = [rounds] if rounds else []
+    if not draft:
+        if any(r.get("draft_only") for r, _ in timed) or any(
+            b["draft_only"] for b in blocks
+        ):
+            raise SystemExit(
+                "only a draft edition can have timings from another machine, or from a "
+                "file that isn't committed"
+            )
+        if not blocks:
+            raise SystemExit(
+                "an edition needs the timing rounds: gather with --timing timings/FILE"
+            )
     for runner in dict.fromkeys(r["runner"] for r, _ in timed):
         here = [(r, run) for r, run in timed if r["runner"] == runner]
         host = host_of([run for _, run in here])
@@ -497,18 +571,21 @@ def engines(loaded):
     return out
 
 
-def results(edition, draft, loaded):
+def results(edition, draft, loaded, timing=None):
+    """timing is the (run record, timing file) pair, if there is one."""
     sets = {name: pick(loaded, "set", name) for name in SETS}
     vectors = {
         name: statute_like(name) for name in ("statutes", "curated", "cap-slugs")
     }
     primary, sample = pick(loaded, "corpus", STARE), pick(loaded, "corpus", SAMPLE)
     corpora = [(STARE, "primary", primary), (SAMPLE, "secondary", sample)]
+    built = engines(loaded)
+    rounds = timing_block(*timing, built, primary) if timing else None
     return {
         "schema_version": SCHEMA_VERSION,
         "edition": edition,
         "draft": draft,
-        "engines": engines(loaded),
+        "engines": built,
         "conformance": conformance(
             CONFORMANCE,
             pick(loaded, "conformance", CONFORMANCE),
@@ -530,7 +607,7 @@ def results(edition, draft, loaded):
             ],
         },
         "speed": speed(
-            [(r, run) for r, run in loaded if r["role"] in ("corpus", "speed")], draft
+            [(r, run) for r, run in loaded if r["role"] == "speed"], draft, rounds
         ),
         "absent": ABSENT,
         "caveats": CAVEATS,
@@ -612,8 +689,15 @@ def assemble(edition, runs_dir, draft, previous, out):
     if not VERSION.fullmatch(edition):
         raise SystemExit(f"{edition}: an edition is named vYYYY.MM.DD or vYYYY.MM.DD.N")
     index = read_json(runs_dir / "runs.json")
-    loaded = [(r, load(runs_dir / r["file"])) for r in index["runs"]]
-    res = results(edition, draft, loaded)
+    loaded = [
+        (r, load(runs_dir / r["file"])) for r in index["runs"] if r["role"] != "timing"
+    ]
+    timing = [
+        (r, timings.load(runs_dir / r["file"]))
+        for r in index["runs"]
+        if r["role"] == "timing"
+    ]
+    res = results(edition, draft, loaded, *timing)
     before = load_edition(previous) if previous else None
 
     register = misses.load()
@@ -671,6 +755,7 @@ def main():
     g = sub.add_parser("gather")
     g.add_argument("--tag", required=True, help="the citare release")
     g.add_argument("--citare", required=True, type=Path, help="its adapter, built")
+    g.add_argument("--timing", type=Path, help="a file bench/timings.py made")
     g.add_argument("--speed", nargs="*", type=Path, default=[])
     g.add_argument("--out", required=True, type=Path)
     b = sub.add_parser("build")
