@@ -674,7 +674,11 @@ def entry_html(e, level="h4"):
         extra.append(f"<h5>In real opinions</h5>\n<ul>\n{found}\n</ul>")
     for p in e.get("prevalence", []):
         judge = COUNTED[p["judged_by"]]
-        share = " (95% interval {} to {}%)".format(*p["interval"]) if "interval" in p else ""
+        share = (
+            " (95% interval {} to {}%)".format(*p["interval"])
+            if "interval" in p
+            else ""
+        )
         extra.append(
             f"<p>How common: {num(p['count'])} of {esc(p['of'])}{share}, {esc(judge)}. "
             f"Corpus: {esc(p['corpus'])}. Method: {esc(p['method'])}.</p>"
