@@ -9,12 +9,15 @@ and every page of it says it's a draft. site/ holds the CSS, fonts and icons.
 """
 
 import argparse
-import html
 import json
 import re
 import shutil
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from markup import esc, link, num
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -91,10 +94,6 @@ NOUNS = {
 OPEN = ("open", "reported-upstream", "exception")
 
 
-def esc(value):
-    return html.escape(str(value), quote=True)
-
-
 def prose(text):
     """Escaped text, with `backticks` as code."""
     parts = re.split(r"`([^`]*)`", text)
@@ -103,18 +102,10 @@ def prose(text):
     )
 
 
-def link(url, text):
-    return f'<a href="{esc(url)}">{text}</a>'
-
-
 def issue(url):
     """`citare#150` for a GitHub issue or pull request, linked."""
     m = re.fullmatch(r"https://github\.com/[^/]+/([^/]+)/(?:issues|pull)/(\d+)", url)
     return link(url, esc(f"{m[1]}#{m[2]}" if m else url))
-
-
-def num(n):
-    return f"{n:,}"
 
 
 def pct(share):
