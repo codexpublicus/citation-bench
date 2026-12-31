@@ -4,6 +4,7 @@ import json
 import re
 import shutil
 
+import charts
 import pytest
 import render
 
@@ -245,3 +246,191 @@ def test_a_ruled_correction_renders():
     text = render.corrections_page([c])
     assert "<mark>1 U.S. l</mark>" in text and "1 U.S. 1" in text
     assert "Ruled by the project" in text
+
+
+# The report
+
+
+def visible(text):
+    """The page's text, without the head, the hover text or the tags."""
+    body = text.split("<body>")[-1]
+    body = re.sub(r"<title>.*?</title>", "", body, flags=re.DOTALL)
+    return " ".join(re.sub(r"<[^>]+>", "", body).split())
+
+
+def data(name):
+    return json.loads((NEWEST / f"{name}.json").read_text("utf-8"))
+
+
+@pytest.fixture(scope="module")
+def published(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("published")
+    render.build(as_edition(tmp, NEWEST.name).parent, tmp / "out", drafts=False)
+    return tmp / "out"
+
+
+def reports(site):
+    """The two pages with the newest edition's report."""
+    names = ("index.html", f"editions/{NEWEST.name}/index.html")
+    return {name: (site / name).read_text("utf-8") for name in names}
+
+
+def test_the_site_opens_on_the_newest_report(published):
+    front, own = reports(published).values()
+    assert "<h1>Citation engine benchmark</h1>" in front
+    assert f'href="editions/{NEWEST.name}/results.html"' in front
+    assert f'href="editions/{NEWEST.name}/index.html"' in front
+    assert 'href="results.html"' in own and 'href="../../index.html"' in own
+    for text in (front, own):
+        for kept in ("Free Law Project", "Terms", "cp-footer"):
+            assert kept in text
+
+
+def test_every_address_stays(published):
+    d = published / "editions" / NEWEST.name
+    for page in ("index", "results", "misses", "corrections", "changes"):
+        assert (d / f"{page}.html").exists()
+    for file in render.FILES:
+        assert (d / file).read_bytes() == (NEWEST / file).read_bytes() or file in (
+            "manifest.json",
+            "results.json",
+        )
+    details = (d / "results.html").read_text("utf-8")
+    for anchor in [
+        "caveats",
+        "conformance",
+        "accuracy",
+        "disagreements",
+        "agreement",
+        "speed",
+        "absent",
+    ]:
+        assert f'<h2 id="{anchor}">' in details
+
+
+@pytest.mark.skipif(NEWEST.name != "v2026.12.31", reason="one edition's numbers")
+def test_the_report_has_every_number(published):
+    for text in reports(published).values():
+        for said in (
+            "20,099 of 20,149",
+            "18,743 of 20,149",
+            "13,656 of 13,659",
+            "13,601 of 13,659",
+            "5 of 72 found",
+            "2 of 12 found",
+            "4 of 9 found",
+            "267 of 278 passed",
+            "278 of 278 passed",
+            "lowest round 0.52 ms, highest 0.61 ms",
+        ):
+            assert said in text, said
+        read = visible(text)
+        for said in (
+            "citare, 0.55 ms",
+            "eyecite (Hyperscan), 2.43 ms",
+            "eyecite (default), 6.47 ms",
+            "eyecite, 34%",
+            "Both 20,077 90.9%",
+            "Only citare 1,406 6.4%",
+            "Only eyecite 608 2.8%",
+            "22,091",
+        ):
+            assert said in read, said
+
+
+def test_unchecked_shares_are_never_called_accuracy(published):
+    for text in reports(published).values():
+        read = visible(text)
+        assert re.findall(r"[^.]*accura[^.]*\.", read, re.IGNORECASE) == [
+            " Accuracy on real opinions isn't measured yet."
+        ]
+        assert not re.search(r"recall|precision|coverage|\bscore", read, re.IGNORECASE)
+        assert "unchecked" in read and "Bare § signs" in read
+        # The statute sets count a citation found, not one with every field right.
+        assert "share right" not in read
+
+
+def test_details_keep_what_was_run(published):
+    d = published / "editions" / NEWEST.name
+    text = (d / "results.html").read_text("utf-8")
+    manifest = data("manifest")
+    for run in manifest["runs"]:
+        assert run["sha256"][:12] in text and render.esc(run["source"]) in text
+    for corpus in manifest["corpora"].values():
+        assert corpus["sha256"][:12] in text
+    for line in manifest["reproduce"]:
+        assert render.esc(line) in text
+    for e in manifest["engines"]:
+        assert render.esc(e["role"]) in text and render.esc(e["url"]) in text
+        assert e.get("commit", "")[:7] in text
+    assert manifest["citation_bench"]["commit"][:7] in text
+    assert render.esc(manifest["environment"]["processes"]) in text
+    for file, what in render.FILES.items():
+        assert f'<a href="{file}">{file}</a>: {what}' in text
+    entries = len(render.ndjson(NEWEST / "misses.ndjson"))
+    assert f"{entries} patterns an engine gets wrong" in text
+
+
+def test_every_color_is_in_the_stylesheet_twice():
+    css = (render.SITE / "style.css").read_text("utf-8")
+    for n in range(1, charts.SLOTS + 1):
+        assert len(re.findall(rf"--e{n}: #[0-9a-f]{{6}};", css)) == 2, n
+        assert f".e{n} {{ --c: var(--e{n}); }}" in css
+
+
+def test_a_report_without_timings_says_so(tmp_path):
+    results = data("results")
+    results["speed"]["runners"] = []
+    read = visible(charts.report_page(data("manifest"), results))
+    assert "Speed No timings in this edition." in read
+    assert "Timing rounds" not in read
+
+
+def test_unmeasured_engines_have_no_bar():
+    results = data("results")
+    engine = results["engines"][1]["name"]
+    runner = results["speed"]["runners"][0]
+    runner["rows"] = [r for r in runner["rows"] if r["engine"] != engine]
+    del results["accuracy"]["statutes"]["engines"][engine]
+    for kind in results["conformance"]["kinds"].values():
+        del kind["passed"][engine]
+    del results["agreement"]["corpora"][0]["errors"][engine]
+    text = charts.report_page(data("manifest"), results)
+    rows = [r for r in re.findall(r"<li.*?</li>", text, re.DOTALL) if "not meas" in r]
+    assert len(rows) == 3 + 4 + 1
+    assert not [r for r in rows if "<svg" in r]
+    details = render.results_page(data("manifest"), results, [], [])
+    assert "not measured" in details
+
+
+def test_the_front_page_works_with_nothing_published(tmp_path):
+    drafts = as_edition(tmp_path, draft=True).parent
+    render.build(drafts, tmp_path / "out", drafts=False)
+    text = (tmp_path / "out" / "index.html").read_text("utf-8")
+    assert "None published yet." in text and "v2027.01.05" not in text
+    assert "<svg class" not in text.split("cp-footer")[0]
+
+
+def test_a_draft_reaches_the_front_page_only_when_asked_for(tmp_path):
+    as_edition(tmp_path, "v2027.01.05", draft=True)
+    editions = as_edition(tmp_path, "v2027.01.04").parent
+    for drafts, edition in ((False, "2027.01.04"), (True, "2027.01.05")):
+        out = tmp_path / str(drafts)
+        render.build(editions, out, drafts=drafts)
+        front = (out / "index.html").read_text("utf-8")
+        assert f"<dd>{edition}</dd>" in front
+        assert ("v2027.01.05" in front) == drafts
+
+
+def test_short_names_stay_apart():
+    assert charts.short_names(["citare", "eyecite", "Engine C", "Engine D"]) == {
+        "citare": "cit.",
+        "eyecite": "eye.",
+        "Engine C": "C",
+        "Engine D": "D",
+    }
+    assert charts.short_names(["lexparse", "lexcite", "lex"]) == {
+        "lexparse": "lexp.",
+        "lexcite": "lexc.",
+        "lex": "lex",
+    }

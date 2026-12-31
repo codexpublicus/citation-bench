@@ -11,7 +11,7 @@ each engine and any engine found of each type (`found`, `any`) and what each pai
 
 from typing import NamedTuple
 
-from markup import num
+from markup import esc, link, num
 
 # Each engine's color, by name, so that a new engine never recolors the others. The colors
 # themselves are --e1 to --e8 in site/style.css.
@@ -265,3 +265,256 @@ def overlap(results):
     return [
         Pair(*p["engines"], p["both"], p["either"], None) for p in c.get("pairs", [])
     ]
+
+
+# The page
+
+TITLE = "Citation engine benchmark"
+MAKERS = {"citare": "this project", "eyecite": "Free Law Project"}
+# The statute sets count a citation as found where it is, whatever its fields.
+KNOWN_NOTE = (
+    "first three: share found, in sets that favor citare; last: share of eyecite's own "
+    "tests passed"
+)
+# The narrowest bar drawn, in percent, so that a small number isn't mistaken for none.
+SLIVER = 2
+
+
+def hidden(text):
+    """Text for screen readers only."""
+    return f'<span class="vh">{text}</span>'
+
+
+def row(bar, top, unit=""):
+    """An engine's bar as a list item, read out as `citare, 0.55 ms`."""
+    who = esc(f"{bar.engine} ({bar.setup})" if bar.setup else bar.engine)
+    start = (
+        f'<li class="e{slot(bar.engine)}"><span class="who">{who}{hidden(",")}</span> '
+    )
+    if bar.value is None:
+        return f'{start}<span class="none">{esc(bar.text)}</span></li>'
+    fill = ""
+    if bar.value:
+        width = max(100 * bar.value / top, SLIVER)
+        # Twice as wide as its box and shifted left, so only the right end shows as round.
+        fill = (
+            f'<svg width="{width:.2f}%"><rect x="-100%" width="200%" height="100%" '
+            'rx="4"/></svg>'
+        )
+    return (
+        f'{start}<svg class="bar" aria-hidden="true"><title>{esc(bar.detail)}</title>'
+        f'<rect class="hit" width="100%" height="100%"/>{fill}</svg> '
+        f"<b>{esc(bar.text)}{hidden(' ' + unit) if unit else ''}</b></li>"
+    )
+
+
+def bars(measure, unit=""):
+    rows = "\n".join(row(b, measure.top, unit) for b in measure.bars)
+    return f'<ul class="bars" role="list">\n{rows}\n</ul>'
+
+
+def heading(anchor, title, note=""):
+    note = f" <p>{note}</p>" if note else ""
+    return f'<div class="head"><h2 id="{anchor}">{title}</h2>{note}</div>'
+
+
+def group(anchor, title, note, measures, timed=False):
+    charts = "\n".join(
+        f'<section><div class="unit"><h3>{esc(m.title)}</h3> <span>{esc(m.unit)}</span></div>\n'
+        f"{bars(m, m.unit if timed else '')}</section>"
+        for m in measures
+    )
+    size = " three" if timed else ""
+    return (
+        f'<section class="group" aria-labelledby="{anchor}">\n{heading(anchor, title, note)}\n'
+        f'<div class="grid{size}">\n{charts}\n</div>\n</section>'
+    )
+
+
+def short_names(names):
+    """Labels for the overlap table: without the words several names share, then as few
+    letters, from three up, as tell them apart."""
+    words = [w for n in names for w in set(n.split())]
+    own = {n: " ".join(w for w in n.split() if words.count(w) == 1) or n for n in names}
+
+    def cut(name, size):
+        return name if len(name) <= size + 1 else name[:size] + "."
+
+    out = {}
+    for n in names:
+        size = 3
+        while any(cut(own[n], size) == cut(own[o], size) for o in names if o != n):
+            size += 1
+        out[n] = cut(own[n], size)
+    return out
+
+
+def split_bar(pair):
+    """Two engines' overlap as one bar: both, only the one, only the other."""
+    a, b = pair.a, pair.b
+    parts = [
+        ("Both", pair.both, f"both e{slot(a)} e{slot(b)}"),
+        (f"Only {a}", pair.only[a], f"e{slot(a)}"),
+        (f"Only {b}", pair.only[b], f"e{slot(b)}"),
+    ]
+    x, rects, rows = 0, "", []
+    for title, n, color in parts:
+        width = 100 * n / pair.either if pair.either else 0
+        if n:
+            rects += (
+                f'<rect class="{color}" x="{x:.2f}%" width="{width:.2f}%" height="100%" '
+                'rx="4"/>'
+            )
+        x += width
+        rows.append(
+            f'<li class="{color}"><span class="who">{esc(title)}</span> <b>{num(n)}</b> '
+            f"<span>{share(n, pair.either, places=1)}</span></li>"
+        )
+    legend = "\n".join(rows)
+    return (
+        f'<svg class="split" aria-hidden="true">{rects}</svg>\n'
+        f'<ul class="legend" role="list">\n{legend}\n</ul>'
+    )
+
+
+def pair_table(pairs, names):
+    """Three or more engines' overlap, each two of them, darker for more."""
+    short = short_names(names)
+    found = {frozenset((p.a, p.b)): p for p in pairs}
+
+    def label(engine, scope):
+        name = esc(engine)
+        return (
+            f'<th scope="{scope}"><abbr title="{name}">{esc(short[engine])}</abbr></th>'
+        )
+
+    def cell(a, b):
+        p = found.get(frozenset((a, b)))
+        if p is None or not p.either:
+            return "<td>n/a</td>"
+        shade = round(6 * p.both / p.either)
+        text = share(p.both, p.either).removesuffix("%")
+        detail = esc(f"{a} and {b}: {num(p.both)} of {num(p.either)}")
+        colors = f"e{slot(a)} e{slot(b)}"
+        return f'<td class="s{shade} {colors}" title="{detail}">{esc(text)}</td>'
+
+    head = "".join(label(e, "col") for e in names[:-1])
+    rows = "\n".join(
+        f"<tr>{label(a, 'row')}{''.join(cell(a, b) for b in names[:i])}"
+        f"{'<td></td>' * (len(names) - 1 - i)}</tr>"
+        for i, a in enumerate(names)
+        if i
+    )
+    return (
+        f'<table class="pairs{" many" if len(names) > 6 else ""}">\n<thead><tr><td></td>{head}</tr></thead>\n'
+        f"<tbody>\n{rows}\n</tbody>\n</table>"
+    )
+
+
+def overlap_section(results):
+    pairs, names = overlap(results), engines(results)
+    if len(names) == 2:
+        note, chart = "all citations found", split_bar(pairs[0])
+    else:
+        note, chart = "% of citations two engines share", pair_table(pairs, names)
+    return (
+        f'<section aria-labelledby="overlap">\n{heading("overlap", "Overlap", note)}\n'
+        f"{chart}\n</section>"
+    )
+
+
+def roster(results):
+    items = []
+    for e in results["engines"]:
+        name = esc(e["name"])
+        # Something the keyboard can reach: that's what highlights the engine's bars.
+        name = (
+            link(e["url"], name)
+            if e.get("url")
+            else f'<span tabindex="0">{name}</span>'
+        )
+        items.append(
+            f'<li class="e{slot(e["name"])}">{name} <span>{esc(e["version"])}</span></li>'
+        )
+    entries = "\n".join(items)
+    return (
+        f'<section class="roster" aria-labelledby="engines">\n{heading("engines", "Engines")}\n'
+        f'<ul role="list">\n{entries}\n</ul>\n</section>'
+    )
+
+
+def makers(results):
+    """Who makes each engine; one that isn't in MAKERS is described by its role."""
+    said = []
+    for e in results["engines"]:
+        if maker := MAKERS.get(e["name"]):
+            made = "by" if said else "is made by"
+            said.append(f"{esc(e['name'])} {made} {esc(maker)}")
+        elif e.get("role"):
+            said.append(f"{esc(e['name'])}: {esc(e['role'])}")
+    return "; ".join(said) + "." if said else ""
+
+
+def acknowledgement():
+    return (
+        f"<p>{link('https://github.com/freelawproject/eyecite', 'eyecite')} is the reference "
+        "engine here. It is the work of "
+        f"{link('https://free.law', 'Free Law Project')}, whose reporters-db and courts-db are "
+        "the data both engines read and whose tests are the conformance set. citare was "
+        "inspired by it and follows its API.</p>"
+    )
+
+
+def report_page(manifest, results, base="", home=None):
+    """The report's HTML. base is where the edition's other pages are, from this one, and
+    home is the front page's address, unless this is it."""
+    runner = timings(results) or {}
+    facts = [
+        ("Opinions", num(primary(results)["opinions"])),
+        ("Citations", num(citations(results))),
+        ("Engines", num(len(results["engines"]))),
+        ("Timing rounds", runner.get("method", {}).get("rounds")),
+        ("Edition", esc(manifest["edition"].removeprefix("v"))),
+    ]
+    head = "".join(
+        f"<div><dt>{name}</dt><dd>{value}</dd></div>" for name, value in facts if value
+    )
+    details = f"{base}results.html"
+    times = speed(results)
+    if times:
+        how = link(f"{details}#speed", "how it was timed")
+        timed = group("speed", "Speed", f"lower is better; {how}", times, timed=True)
+    else:
+        timed = (
+            '<section class="group" aria-labelledby="speed">\n'
+            f"{heading('speed', 'Speed', 'No timings in this edition.')}\n</section>"
+        )
+    lost = failed(results)
+    return f"""<div class="report">
+<div class="top">
+<h1>{link(home, TITLE) if home else TITLE}</h1>
+<dl>{head}</dl>
+</div>
+<div class="layout">
+{roster(results)}
+<div class="groups">
+{timed}
+{group("found", "Found in opinions", "share of what any engine found; unchecked", found(results))}
+{group("known", "Known answers", KNOWN_NOTE, known(results))}
+</div>
+<div class="side">
+{overlap_section(results)}
+<section aria-labelledby="failed">
+{heading("failed", "Failed", esc(lost.unit))}
+{bars(lost)}
+</section>
+</div>
+</div>
+<div class="small">
+<p>{makers(results)} Accuracy on real opinions isn't measured yet. Bare § signs count only
+in the citation total and Overlap.</p>
+<p class="more">{link(details, "Details")} {link(f"{base}misses.html", "Errors")}</p>
+{acknowledgement()}
+</div>
+</div>
+"""
