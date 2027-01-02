@@ -4,10 +4,13 @@ name: Deploy site
 # is the publish step. While every edition is a draft, or the Cloudflare secrets aren't
 # set, a run ends green with a notice and deploys nothing.
 #
-# The Cloudflare token can write every Worker in the account and this repository is
-# public, so it's a secret of the `production` environment, which admits only main. Don't
-# add pull_request, pull_request_target or workflow_run here, and don't use that
-# environment in another workflow.
+# There are two Cloudflare tokens while the second is tried out. A push uses
+# CLOUDFLARE_API_TOKEN, which can write every Worker in the account. A run started by hand
+# can use CLOUDFLARE_WORKER_API_TOKEN, which can deploy this Worker and nothing else:
+#   gh workflow run deploy-site.yml -f token=worker
+# This repository is public, so both are secrets of the `production` environment, which
+# admits only main. Don't add pull_request, pull_request_target or workflow_run here, and
+# don't use that environment in another workflow.
 
 on:
   push:
@@ -25,6 +28,12 @@ on:
       - .github/actions/setup/**
       - .github/workflows/deploy-site.yml
   workflow_dispatch:
+    inputs:
+      token:
+        description: account reaches every Worker in the account, worker only this one
+        type: choice
+        options: [account, worker]
+        default: account
 
 permissions:
   contents: read
@@ -82,15 +91,22 @@ jobs:
     environment:
       name: production
       url: https://bench.codexpublicus.org
+    env:
+      TOKEN_SECRET: ${{ inputs.token == 'worker' && 'CLOUDFLARE_WORKER_API_TOKEN' || 'CLOUDFLARE_API_TOKEN' }}
     steps:
       - name: Look for the Cloudflare secrets
         id: secrets
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets[env.TOKEN_SECRET] }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "Deploying with $TOKEN_SECRET" | tee -a "$GITHUB_STEP_SUMMARY"
             echo "present=true" >> "$GITHUB_OUTPUT"
+          elif [[ "$TOKEN_SECRET" == CLOUDFLARE_WORKER_API_TOKEN ]]; then
+            # Green would look like a trial that passed.
+            echo "::error::The production environment doesn't have $TOKEN_SECRET and CLOUDFLARE_ACCOUNT_ID."
+            exit 1
           else
             msg="The production environment doesn't have CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID yet. Nothing was deployed."
             echo "::notice title=Site not deployed::$msg"
@@ -114,10 +130,10 @@ jobs:
       - name: Deploy to Cloudflare Workers
         if: steps.secrets.outputs.present == 'true'
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets[env.TOKEN_SECRET] }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           WRANGLER_SEND_METRICS: "false"
-        run: npx --yes wrangler@4.141.0 deploy
+        run: npx --yes wrangler@4.156.2 deploy
       - name: Check the live site
         if: steps.secrets.outputs.present == 'true'
         env:
